@@ -211,6 +211,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Canker/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Canker;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Canker uses Bluetooth to read and control your Anker Prime charger.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -251,6 +252,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Canker/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Canker;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Canker uses Bluetooth to read and control your Anker Prime charger.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
