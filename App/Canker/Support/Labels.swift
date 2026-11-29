@@ -267,7 +267,8 @@ enum Format {
     }
 }
 
-/// Names for common USB vendor ids, so a port can say what is plugged in.
+/// Names for what is plugged into a port, from the USB-PD Discover Identity
+/// the charger reports (vendor id + product id).
 enum USBVendors {
     static let names: [UInt16: String] = [
         0x05AC: "Apple", 0x04E8: "Samsung", 0x18D1: "Google", 0x12D1: "Huawei", 0x2717: "Xiaomi",
@@ -277,8 +278,48 @@ enum USBVendors {
         0x046D: "Logitech", 0x0FCE: "Sony Ericsson", 0x1949: "Amazon", 0x2B0E: "Meizu", 0x2A45: "Meizu",
     ]
 
-    static func describe(_ device: USBDeviceID) -> String {
-        if let name = names[device.vendorID] { return "\(name) · \(device.hexDescription)" }
+    /// Device classes Apple reports in its PD identity. Apple uses one id per
+    /// class, not per model, so these name the kind of device only. Each entry
+    /// is backed by a published PD capture (hackaday.io, "A Mac and an iPad
+    /// walk into a bar", parts 2–3): the Mac answers 0x7308 / "Macintosh",
+    /// the iPad 0x7109 / "iPad".
+    static let appleProducts: [UInt16: LocalizedStringResource] = [
+        0x7308: "Mac",
+        0x7109: "iPad",
+    ]
+
+    /// The vendor and, where known, the kind of device.
+    static func kind(_ device: USBDeviceID) -> String? {
+        if device.vendorID == 0x05AC, let product = appleProducts[device.productID] {
+            return "Apple " + String(localized: product)
+        }
+        return names[device.vendorID]
+    }
+
+    static func describe(_ device: USBDeviceID, customName: String? = nil) -> String {
+        if let customName, !customName.isEmpty { return "\(customName) · \(device.hexDescription)" }
+        if let kind = kind(device) { return "\(kind) · \(device.hexDescription)" }
         return "USB \(device.hexDescription)"
+    }
+}
+
+/// Names the user gave to devices by their USB identity, e.g. "iPhone 17 Pro"
+/// for 05AC:7517. Kept on this device only.
+@MainActor
+@Observable
+final class DeviceNameBook {
+    private(set) var names: [String: String]
+    private static let key = "deviceNames"
+
+    init() {
+        names = UserDefaults.standard.dictionary(forKey: Self.key) as? [String: String] ?? [:]
+    }
+
+    func name(for device: USBDeviceID) -> String? { names[device.hexDescription] }
+
+    func setName(_ name: String, for device: USBDeviceID) {
+        let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(32))
+        names[device.hexDescription] = trimmed.isEmpty ? nil : trimmed
+        UserDefaults.standard.set(names, forKey: Self.key)
     }
 }

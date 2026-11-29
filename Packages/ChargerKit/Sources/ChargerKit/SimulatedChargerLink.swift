@@ -172,7 +172,7 @@ public final class SimulatedChargerLink: ChargerLink {
                 cable: control.cable,
                 chargingProfile: on && watts > 0 ? control.chargingProfile : nil,
                 control: control,
-                connectedDevice: [USBDeviceID(vendorID: 0x05AC, productID: 0x12A8), nil, nil][i]
+                connectedDevice: [USBDeviceID(vendorID: 0x05AC, productID: 0x7308), nil, nil][i]
             ))
         }
         onEvent?(.telemetry(ChargerTelemetry(

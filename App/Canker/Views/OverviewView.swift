@@ -205,6 +205,9 @@ private struct PortRow: View {
     let port: A2687Port
     @Binding var failure: CommandFailure?
     @State private var customTimer = false
+    @State private var namingDevice: USBDeviceID?
+    @State private var nameDraft = ""
+    @Environment(DeviceNameBook.self) private var deviceNames
 
     private static let timerChoices: [UInt32] = [15 * 60, 30 * 60, 3600, 2 * 3600, 4 * 3600, 8 * 3600]
 
@@ -236,7 +239,13 @@ private struct PortRow: View {
                         Text(cable)
                     }
                     if let device = reading?.connectedDevice, !device.isNoIdentity, !device.isUnidentified {
-                        Text(verbatim: USBVendors.describe(device))
+                        Text(verbatim: USBVendors.describe(device, customName: deviceNames.name(for: device)))
+                            .contextMenu {
+                                Button("Name This Device…", systemImage: "pencil") {
+                                    nameDraft = deviceNames.name(for: device) ?? ""
+                                    namingDevice = device
+                                }
+                            }
                     }
                 }
                 .font(.caption)
@@ -261,6 +270,15 @@ private struct PortRow: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .animation(.smooth, value: watts)
+        .alert("Name This Device", isPresented: Binding(get: { namingDevice != nil }, set: { if !$0 { namingDevice = nil } })) {
+            TextField("Name", text: $nameDraft)
+            Button("Save") {
+                if let namingDevice { deviceNames.setName(nameDraft, for: namingDevice) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Chargers only see a vendor and product number, not the exact model. Give \(namingDevice?.hexDescription ?? "") a name and Canker will use it on every port.")
+        }
     }
 
     private func statusTitle(_ reading: PortTelemetry?) -> Text {

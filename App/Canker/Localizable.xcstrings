@@ -544,6 +544,16 @@
         }
       }
     },
+    "Chargers only see a vendor and product number, not the exact model. Give %@ a name and Canker will use it on every port.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电器只能看到厂商编号和产品编号，看不到具体型号。给 %@ 起个名字，Canker 会在所有端口上使用它。"
+          }
+        }
+      }
+    },
     "Charging": {
       "localizations": {
         "zh-Hans": {
@@ -1394,6 +1404,9 @@
         }
       }
     },
+    "Mac": {
+      "shouldTranslate": false
+    },
     "Mainland China accounts sign in with a phone number and a text-message code.": {
       "localizations": {
         "zh-Hans": {
@@ -1480,6 +1493,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "名称"
+          }
+        }
+      }
+    },
+    "Name This Device": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为这台设备命名"
+          }
+        }
+      }
+    },
+    "Name This Device…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为这台设备命名…"
           }
         }
       }
@@ -2843,6 +2876,9 @@
           }
         }
       }
+    },
+    "iPad": {
+      "shouldTranslate": false
     },
     "of 160 W": {
       "localizations": {
