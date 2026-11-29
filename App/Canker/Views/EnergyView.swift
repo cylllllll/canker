@@ -26,7 +26,7 @@ struct EnergyView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    GlassEffectContainer(spacing: 12) {
+                    Group {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                             SummaryTile(title: "Today", value: Format.energy(today.total), cost: cost(today.total))
                             SummaryTile(
@@ -55,11 +55,7 @@ struct EnergyView: View {
                                 }
                             }
                         }
-                        .chartForegroundStyleScale([
-                            "C1": A2687Port.c1.tint.gradient,
-                            "C2": A2687Port.c2.tint.gradient,
-                            "C3": A2687Port.c3.tint.gradient,
-                        ])
+                        .chartForegroundStyleScale(A2687Port.chartScale)
                         .chartYAxis {
                             AxisMarks(position: .leading) { value in
                                 AxisGridLine()
@@ -76,7 +72,7 @@ struct EnergyView: View {
                         }
                     }
                     .padding(20)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 28))
+                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Electricity Price")
@@ -91,14 +87,14 @@ struct EnergyView: View {
                         }
                     }
                     .padding(20)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 28))
+                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
                 }
                 .padding()
                 .frame(maxWidth: 900)
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background { AmbientBackground(power: store.totalPower) }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Energy")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -149,7 +145,7 @@ private struct SummaryTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
     }
 }
 

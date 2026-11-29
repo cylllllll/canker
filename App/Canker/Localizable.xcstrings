@@ -4,19 +4,6 @@
     "%@ W": {
       "shouldTranslate": false
     },
-    "%lld of 3 charging": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld/3 个端口在充电"
-          }
-        }
-      }
-    },
-    "%lld%%": {
-      "shouldTranslate": false
-    },
     "1 Minute": {
       "localizations": {
         "zh-Hans": {
@@ -417,6 +404,16 @@
         }
       }
     },
+    "Charger Model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电器模型"
+          }
+        }
+      }
+    },
     "Charging": {
       "localizations": {
         "zh-Hans": {
@@ -777,16 +774,6 @@
         }
       }
     },
-    "Exchanging keys with the charger…": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在与充电器交换密钥…"
-          }
-        }
-      }
-    },
     "Explore Canker with a simulated charger. Demo readings are never added to your energy history.": {
       "localizations": {
         "zh-Hans": {
@@ -1133,6 +1120,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开"
           }
         }
       }
@@ -1707,6 +1704,16 @@
         }
       }
     },
+    "The device plugged into this port will stop charging.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插在这个端口上的设备将停止充电。"
+          }
+        }
+      }
+    },
     "The secure connection could not be set up.": {
       "localizations": {
         "zh-Hans": {
@@ -1767,22 +1774,22 @@
         }
       }
     },
-    "Total Output": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "总输出"
-          }
-        }
-      }
-    },
     "Try the Demo Charger": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "试用演示充电器"
+          }
+        }
+      }
+    },
+    "Turn Off %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 %@"
           }
         }
       }
@@ -1803,6 +1810,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭自动旋转后可手动选择屏幕朝向。"
+          }
+        }
+      }
+    },
+    "Turn off this port?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭这个端口？"
           }
         }
       }
@@ -1933,6 +1950,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的凭据只会加密发送到 Anker 服务器，用于获取账号 ID。Canker 只保存这个 ID。"
+          }
+        }
+      }
+    },
+    "of 160 W": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ 160 W"
           }
         }
       }

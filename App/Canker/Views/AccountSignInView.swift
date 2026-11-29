@@ -97,6 +97,7 @@ struct AccountSignInView: View {
                     } else {
                         Button("Sign In", systemImage: "checkmark", action: signIn)
                             .buttonStyle(.glassProminent)
+                            .tint(Color.charge)
                             .disabled(isChina ? code.count != 6 : (email.isEmpty || password.isEmpty))
                     }
                 }

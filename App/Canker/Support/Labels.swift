@@ -4,13 +4,27 @@ import SwiftUI
 // User-facing names for protocol values. Kept in the app so the protocol
 // package stays free of UI strings.
 
+extension Color {
+    /// The one accent colour: anything that is delivering power is yellow.
+    /// Use for fills; text on it should be black.
+    static let charge = Color.yellow
+    /// Yellow for text and glyphs: amber in light mode so it stays legible on white.
+    static let chargeText = Color.accentColor
+}
+
 extension A2687.Port {
-    var tint: Color {
+    /// Shades of the charge colour, so stacked charts can tell ports apart
+    /// without introducing more hues.
+    var shade: Color {
         switch self {
-        case .c1: .orange
-        case .c2: .cyan
-        case .c3: .purple
+        case .c1: .charge
+        case .c2: .charge.opacity(0.62)
+        case .c3: .charge.opacity(0.32)
         }
+    }
+
+    static var chartScale: KeyValuePairs<String, Color> {
+        ["C1": A2687.Port.c1.shade, "C2": A2687.Port.c2.shade, "C3": A2687.Port.c3.shade]
     }
 }
 
@@ -144,10 +158,9 @@ extension ConnectionPhase {
 
     var tint: Color {
         switch self {
-        case .ready: .green
-        case .scanning, .connecting, .negotiating: .blue
+        case .ready: .charge
         case .bluetoothUnavailable, .failed: .orange
-        case .idle: .secondary
+        case .scanning, .connecting, .negotiating, .idle: .secondary
         }
     }
 }

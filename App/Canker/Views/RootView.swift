@@ -49,7 +49,7 @@ struct LivePowerAccessory: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "bolt.fill")
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.chargeText)
                 .symbolEffect(.pulse, isActive: store.totalPower > 0.5)
             Text("\(Format.watts(store.totalPower)) W")
                 .font(.headline.monospacedDigit())
@@ -59,7 +59,7 @@ struct LivePowerAccessory: View {
                 let watts = store.port(port).map { $0.isOn ? $0.power : 0 } ?? 0
                 Text(verbatim: "\(port.label) \(Format.watts(watts, digits: 0))")
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(watts > 0.5 ? port.tint : .secondary)
+                    .foregroundStyle(watts > 0.5 ? Color.chargeText : .secondary)
             }
         }
         .padding(.horizontal)

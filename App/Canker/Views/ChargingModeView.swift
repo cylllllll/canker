@@ -55,8 +55,6 @@ struct ChargingModeView: View {
 
                 customSection
             }
-            .scrollContentBackground(.hidden)
-            .background { AmbientBackground(power: store.totalPower) }
             .navigationTitle("Charging")
             .disabled(!store.phase.isReady || store.isSendingSetting)
             .onAppear { draft = store.customPower }
@@ -82,21 +80,24 @@ struct ChargingModeView: View {
                 apply(mode)
             }
         } label: {
+            let selected = store.chargingMode == mode
             HStack(spacing: 14) {
                 Image(systemName: mode.symbol)
                     .font(.title3)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(selected ? Color.chargeText : .secondary)
                     .frame(width: 32)
                 Text(mode.title)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
                 Spacer()
-                if store.chargingMode == mode {
+                if selected {
                     Image(systemName: "checkmark")
                         .fontWeight(.semibold)
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(Color.chargeText)
                 }
             }
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: store.chargingMode == mode)
     }
 
@@ -117,7 +118,7 @@ struct ChargingModeView: View {
                     HStack {
                         Text(verbatim: port.label)
                             .font(.subheadline.weight(.bold))
-                            .foregroundStyle(port.tint)
+                            .foregroundStyle(.primary)
                         Spacer()
                         let watts = draft.watts[port.rawValue]
                         Text(watts == 0 ? String(localized: "Off") : "\(watts) W")
@@ -128,7 +129,7 @@ struct ChargingModeView: View {
                     Slider(value: binding(for: port), in: 0...140, step: 5) {
                         Text(verbatim: port.label)
                     }
-                    .tint(port.tint)
+                    .tint(Color.charge)
                 }
             }
             Toggle("Return to AI Mode", isOn: $draft.autoExit)
@@ -144,8 +145,10 @@ struct ChargingModeView: View {
             } label: {
                 Text(store.chargingMode == .custom ? "Update Limits" : "Use Custom Limits")
                     .frame(maxWidth: .infinity)
+                    .foregroundStyle(.black)
             }
             .buttonStyle(.glassProminent)
+            .tint(Color.charge)
             .controlSize(.large)
             .disabled(!draft.isValid)
             .listRowBackground(Color.clear)

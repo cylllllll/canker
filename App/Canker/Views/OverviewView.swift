@@ -2,6 +2,10 @@ import Charts
 import ChargerKit
 import SwiftUI
 
+/// The home screen, in three layers:
+/// 1. a plain background,
+/// 2. content — the 3D charger, the readings and the chart — on solid surfaces,
+/// 3. Liquid Glass controls floating above the content (port switches, toolbar, tab bar).
 struct OverviewView: View {
     @Environment(ChargerStore.self) private var store
     @State private var showingPicker = false
@@ -10,31 +14,28 @@ struct OverviewView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                if store.telemetry == nil {
-                    ConnectPrompt(showingPicker: $showingPicker)
-                        .containerRelativeFrame(.vertical) { height, _ in height * 0.8 }
-                } else {
-                    VStack(spacing: 16) {
+                VStack(spacing: 20) {
+                    ChargerStage(failure: $failure)
+
+                    if store.telemetry == nil {
+                        ConnectPrompt(showingPicker: $showingPicker)
+                    } else {
                         if let warning = store.warning {
                             WarningBanner(warning: warning)
                         }
-                        PowerHero()
-                        GlassEffectContainer(spacing: 16) {
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 16)], spacing: 16) {
-                                ForEach(A2687Port.allCases, id: \.self) { port in
-                                    PortCard(port: port, failure: $failure)
-                                }
-                            }
-                        }
+                        TotalReadout()
+                        PortList(failure: $failure)
                         LivePowerChart()
                     }
-                    .padding()
-                    .frame(maxWidth: 1100)
-                    .frame(maxWidth: .infinity)
                 }
+                .padding(.horizontal)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
             }
-            .background { AmbientBackground(power: store.totalPower) }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle(store.isDemo ? String(localized: "Demo Charger") : (store.savedChargerName ?? "Anker Prime 160W"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     ConnectionStatusMenu(showingPicker: $showingPicker)
@@ -48,132 +49,150 @@ struct OverviewView: View {
     }
 }
 
-/// Shown until the first reading arrives.
-private struct ConnectPrompt: View {
+// MARK: - Stage
+
+/// The 3D charger with the glass port switches floating over its base.
+private struct ChargerStage: View {
     @Environment(ChargerStore.self) private var store
-    @Binding var showingPicker: Bool
+    @Binding var failure: CommandFailure?
 
     var body: some View {
-        ContentUnavailableView {
-            Label(store.phase.title, systemImage: store.phase.symbol)
-                .symbolEffect(.variableColor.iterative, isActive: store.phase.isBusy || store.phase == .scanning)
-        } description: {
-            VStack(spacing: 12) {
-                switch store.phase {
-                case .failed(let failure):
-                    Text(failure.message)
-                case .negotiating(let stage):
-                    ProgressView(value: stage.progress)
-                        .frame(maxWidth: 220)
-                    Text("Exchanging keys with the charger…")
-                case .connecting:
-                    Text("Keep the charger nearby. It accepts one connection at a time, so fully close the Anker app first.")
-                case .bluetoothUnavailable(.unauthorized):
-                    Text("Allow Bluetooth for Canker in Settings to talk to your charger.")
-                default:
-                    if store.savedChargerID == nil {
-                        Text("Monitor and control your Anker Prime 160W charger over Bluetooth.")
-                    } else {
-                        Text("Waiting for your charger to come into range…")
-                    }
-                }
-            }
-        } actions: {
-            if !store.isDemo && (store.savedChargerID == nil || !store.phase.isBusy) {
-                Button {
-                    showingPicker = true
-                } label: {
-                    Label("Find Charger", systemImage: "magnifyingglass")
-                        .padding(.horizontal, 8)
-                }
-                .buttonStyle(.glassProminent)
-                .controlSize(.large)
-            }
-            if case .bluetoothUnavailable(.unauthorized) = store.phase {
-                Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-                    .buttonStyle(.glass)
-            }
-            if !store.isDemo {
-                Button("Try the Demo Charger") { store.enterDemo() }
-                    .buttonStyle(.glass)
+        ZStack(alignment: .bottom) {
+            ChargerModelView(telemetry: store.telemetry)
+                .frame(height: 330)
+                .opacity(store.telemetry == nil ? 0.55 : 1)
+                .animation(.smooth, value: store.telemetry == nil)
+
+            if store.telemetry != nil {
+                PortSwitchBar(failure: $failure)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .padding(.top, 8)
     }
 }
 
-private struct WarningBanner: View {
-    let warning: LinkWarning
+/// Floating Liquid Glass switches, one per port. Lit ports take the charge colour.
+private struct PortSwitchBar: View {
+    @Environment(ChargerStore.self) private var store
+    @Binding var failure: CommandFailure?
+    @State private var confirmingOff: A2687Port?
+    @Namespace private var glass
 
     var body: some View {
-        Label {
-            switch warning {
-            case .identityRejected:
-                Text("The charger did not accept this Anker account. Readings may continue, but controls will be refused. Sign in with the account the charger is bound to.")
-            case .stageSkipped:
-                Text("The charger skipped a connection step. Some controls may not work.")
+        GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
+                ForEach(A2687Port.allCases, id: \.self) { port in
+                    switchButton(port)
+                }
             }
-        } icon: {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.yellow)
         }
-        .font(.subheadline)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .glassEffect(.regular.tint(.yellow.opacity(0.18)), in: .rect(cornerRadius: 20))
+        .confirmationDialog(
+            "Turn off this port?",
+            isPresented: Binding(get: { confirmingOff != nil }, set: { if !$0 { confirmingOff = nil } }),
+            presenting: confirmingOff
+        ) { port in
+            Button("Turn Off \(port.label)", role: .destructive) {
+                store.run(.portOutput(port, on: false), failure: $failure)
+            }
+        } message: { _ in
+            Text("The device plugged into this port will stop charging.")
+        }
+    }
+
+    private func switchButton(_ port: A2687Port) -> some View {
+        let reading = store.port(port)
+        let isOn = reading?.isOn ?? false
+        let busy = store.busyPorts.contains(port.rawValue)
+        return Button {
+            if isOn, reading?.isDelivering == true {
+                confirmingOff = port
+            } else {
+                store.run(.portOutput(port, on: !isOn), failure: $failure)
+            }
+        } label: {
+            HStack(spacing: 6) {
+                if busy {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "power")
+                        .fontWeight(.bold)
+                }
+                Text(verbatim: port.label)
+                    .fontWeight(.semibold)
+            }
+            .font(.subheadline)
+            .foregroundStyle(isOn ? Color.black : Color.primary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(isOn ? .regular.tint(.charge).interactive() : .regular.interactive(), in: .capsule)
+        .glassEffectID(port, in: glass)
+        .disabled(!store.phase.isReady || busy)
+        .sensoryFeedback(.impact(weight: .medium), trigger: isOn)
+        .accessibilityLabel(Text(verbatim: port.label))
+        .accessibilityValue(isOn ? Text("On") : Text("Off"))
     }
 }
 
-/// Total output against the 160 W budget.
-private struct PowerHero: View {
+// MARK: - Content
+
+/// Total output as plain type, no container.
+private struct TotalReadout: View {
     @Environment(ChargerStore.self) private var store
 
     var body: some View {
         let total = store.totalPower
-        HStack(alignment: .center, spacing: 20) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Total Output")
-                    .font(.subheadline.weight(.medium))
+        VStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(Format.watts(total))
+                    .font(.system(size: 64, weight: .semibold, design: .rounded).monospacedDigit())
+                    .contentTransition(.numericText(value: total))
+                Text(verbatim: "W")
+                    .font(.title.weight(.semibold))
                     .foregroundStyle(.secondary)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(Format.watts(total))
-                        .font(.system(size: 56, weight: .semibold, design: .rounded).monospacedDigit())
-                        .contentTransition(.numericText(value: total))
-                    Text(verbatim: "W")
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                HStack(spacing: 8) {
-                    if let mode = store.chargingMode {
-                        Label(mode.title, systemImage: mode.symbol)
-                    }
-                    if let count = store.telemetry?.activePortCount {
-                        Text("\(count) of 3 charging")
-                    }
-                }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            Gauge(value: min(total, 160), in: 0...160) {
-                Text(verbatim: "160 W")
-            } currentValueLabel: {
-                Text("\(Int((min(total, 160) / 160 * 100).rounded()))%")
-                    .monospacedDigit()
+            HStack(spacing: 10) {
+                Text("of 160 W")
+                if let mode = store.chargingMode {
+                    Text(verbatim: "·")
+                    Label(mode.title, systemImage: mode.symbol)
+                }
             }
-            .gaugeStyle(.accessoryCircularCapacity)
-            .tint(total > 140 ? .orange : .green)
-            .scaleEffect(1.4)
-            .padding(.trailing, 12)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+
+            ProgressView(value: min(total, 160), total: 160)
+                .tint(Color.charge)
+                .frame(maxWidth: 260)
+                .padding(.top, 6)
         }
-        .padding(20)
-        .glassEffect(.regular, in: .rect(cornerRadius: 32))
+        .frame(maxWidth: .infinity)
         .animation(.smooth, value: total)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// One USB-C port: live readings, power switch and auto-off timer.
-private struct PortCard: View {
+/// Readings per port on one solid surface.
+private struct PortList: View {
+    @Binding var failure: CommandFailure?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(A2687Port.allCases, id: \.self) { port in
+                PortRow(port: port, failure: $failure)
+                if port != .c3 {
+                    Divider().padding(.leading, 64)
+                }
+            }
+        }
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
+    }
+}
+
+private struct PortRow: View {
     @Environment(ChargerStore.self) private var store
     let port: A2687Port
     @Binding var failure: CommandFailure?
@@ -184,79 +203,80 @@ private struct PortCard: View {
         let reading = store.port(port)
         let isOn = reading?.isOn ?? false
         let delivering = reading?.isDelivering ?? false
+        let watts = isOn ? (reading?.power ?? 0) : 0
 
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(verbatim: port.label)
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(port.tint.gradient, in: .circle)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(statusTitle(reading))
-                        .font(.subheadline.weight(.semibold))
-                    if let profile = reading?.chargingProfile {
-                        Text(verbatim: profile.label)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+        HStack(spacing: 14) {
+            Text(verbatim: port.label)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(delivering ? Color.black : .secondary)
+                .frame(width: 36, height: 36)
+                .background {
+                    Circle()
+                        .fill(delivering ? Color.charge : Color(.tertiarySystemFill))
+                }
+
+            VStack(alignment: .leading, spacing: 3) {
+                statusTitle(reading)
+                    .font(.subheadline.weight(.semibold))
+                Group {
+                    if delivering, let reading {
+                        Text(verbatim: "\(reading.voltage.formatted(.number.precision(.fractionLength(2)))) V · \(reading.current.formatted(.number.precision(.fractionLength(2)))) A")
+                            .monospacedDigit()
                     } else if let cable = reading?.cable?.title {
                         Text(cable)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
                 }
-                Spacer()
-                if store.busyPorts.contains(port.rawValue) {
-                    ProgressView()
-                } else {
-                    Toggle("Power", isOn: Binding(
-                        get: { isOn },
-                        set: { store.run(.portOutput(port, on: $0), failure: $failure) }
-                    ))
-                    .labelsHidden()
-                    .tint(port.tint)
-                    .disabled(!store.phase.isReady)
-                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                timerLabel(reading)
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                let watts = isOn ? (reading?.power ?? 0) : 0
+            Spacer(minLength: 8)
+
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(Format.watts(watts))
-                    .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.title2.weight(.semibold).monospacedDigit())
                     .contentTransition(.numericText(value: watts))
-                    .foregroundStyle(delivering ? .primary : .secondary)
+                    .foregroundStyle(delivering ? Color.chargeText : .secondary)
                 Text(verbatim: "W")
-                    .font(.title3.weight(.semibold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
 
-            HStack(spacing: 16) {
-                Metric(value: reading?.voltage ?? 0, unit: "V", digits: 2)
-                Metric(value: reading?.current ?? 0, unit: "A", digits: 2)
-                Spacer()
-                timerMenu(reading)
-            }
+            timerMenu(reading)
         }
-        .padding(18)
-        .glassEffect(
-            .regular.tint(delivering ? port.tint.opacity(0.22) : nil).interactive(),
-            in: .rect(cornerRadius: 28)
-        )
-        .animation(.smooth, value: reading?.power)
-        .sensoryFeedback(.selection, trigger: isOn)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .animation(.smooth, value: watts)
     }
 
-    private func statusTitle(_ reading: PortTelemetry?) -> LocalizedStringKey {
-        guard let reading else { return "No Data" }
-        if !reading.isOn { return "Off" }
-        if reading.isDelivering { return "Charging" }
-        return reading.isCableAttached == true ? "Cable Connected" : "Idle"
+    private func statusTitle(_ reading: PortTelemetry?) -> Text {
+        guard let reading else { return Text("No Data") }
+        if !reading.isOn { return Text("Off") }
+        if reading.isDelivering {
+            if let profile = reading.chargingProfile { return Text(verbatim: profile.label) }
+            return Text("Charging")
+        }
+        return reading.isCableAttached == true ? Text("Cable Connected") : Text("Idle")
     }
 
     @ViewBuilder
+    private func timerLabel(_ reading: PortTelemetry?) -> some View {
+        if let running = reading?.control?.runningCountdown, let received = store.telemetry?.receivedAt {
+            Label {
+                Text(received.addingTimeInterval(TimeInterval(running.remaining)), style: .timer)
+                    .monospacedDigit()
+            } icon: {
+                Image(systemName: "timer")
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(Color.chargeText)
+        }
+    }
+
     private func timerMenu(_ reading: PortTelemetry?) -> some View {
         let running = reading?.control?.runningCountdown
-        Menu {
+        return Menu {
             Section("Turn Off After") {
                 ForEach(Self.timerChoices, id: \.self) { seconds in
                     Button(Duration.seconds(Int(seconds)).formatted(.units(allowed: [.hours, .minutes], width: .wide))) {
@@ -270,38 +290,14 @@ private struct PortCard: View {
                 }
             }
         } label: {
-            if let running, let received = store.telemetry?.receivedAt {
-                Label {
-                    Text(received.addingTimeInterval(TimeInterval(running.remaining)), style: .timer)
-                        .monospacedDigit()
-                } icon: {
-                    Image(systemName: "timer")
-                }
-                .font(.footnote.weight(.semibold))
-            } else {
-                Image(systemName: "timer")
-                    .accessibilityLabel("Auto-Off Timer")
-            }
+            Image(systemName: running == nil ? "timer" : "timer.circle.fill")
+                .font(.body)
+                .foregroundStyle(running == nil ? Color.secondary : Color.chargeText)
+                .frame(width: 32, height: 32)
+                .contentShape(.rect)
         }
-        .buttonStyle(.glass)
+        .accessibilityLabel("Auto-Off Timer")
         .disabled(!store.phase.isReady || !(reading?.isOn ?? false))
-    }
-}
-
-private struct Metric: View {
-    let value: Double
-    let unit: String
-    let digits: Int
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
-            Text(value.formatted(.number.precision(.fractionLength(digits))))
-                .font(.callout.weight(.medium).monospacedDigit())
-                .contentTransition(.numericText(value: value))
-            Text(verbatim: unit)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
     }
 }
 
@@ -326,11 +322,7 @@ private struct LivePowerChart: View {
                     }
                 }
             }
-            .chartForegroundStyleScale([
-                "C1": A2687Port.c1.tint.gradient,
-                "C2": A2687Port.c2.tint.gradient,
-                "C3": A2687Port.c3.tint.gradient,
-            ])
+            .chartForegroundStyleScale(A2687Port.chartScale)
             .chartYAxis {
                 AxisMarks(position: .leading) { value in
                     AxisGridLine()
@@ -345,35 +337,94 @@ private struct LivePowerChart: View {
                     AxisValueLabel(format: .dateTime.hour().minute())
                 }
             }
-            .frame(height: 200)
+            .frame(height: 180)
         }
-        .padding(20)
-        .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .padding(18)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
     }
 }
 
-/// Soft colour behind the glass, so it has something to refract. Warms with load.
-struct AmbientBackground: View {
-    var power: Double
+private struct WarningBanner: View {
+    let warning: LinkWarning
 
     var body: some View {
-        let load = min(max(power / 160, 0), 1)
-        MeshGradient(
-            width: 3, height: 3,
-            points: [
-                [0, 0], [0.5, 0], [1, 0],
-                [0, 0.5], [Float(0.5 + load * 0.1), 0.45], [1, 0.5],
-                [0, 1], [0.5, 1], [1, 1],
-            ],
-            colors: [
-                .orange.opacity(0.18 + load * 0.2), .clear, .cyan.opacity(0.16),
-                .clear, .green.opacity(0.08 + load * 0.12), .clear,
-                .purple.opacity(0.14), .clear, .blue.opacity(0.14),
-            ]
-        )
-        .background(Color(.systemGroupedBackground))
-        .ignoresSafeArea()
-        .animation(.smooth(duration: 1.2), value: load)
+        Label {
+            switch warning {
+            case .identityRejected:
+                Text("The charger did not accept this Anker account. Readings may continue, but controls will be refused. Sign in with the account the charger is bound to.")
+            case .stageSkipped:
+                Text("The charger skipped a connection step. Some controls may not work.")
+            }
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+        }
+        .font(.subheadline)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+    }
+}
+
+/// Shown under the model until the first reading arrives.
+private struct ConnectPrompt: View {
+    @Environment(ChargerStore.self) private var store
+    @Binding var showingPicker: Bool
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text(store.phase.title)
+                .font(.title2.weight(.semibold))
+            Group {
+                switch store.phase {
+                case .failed(let failure):
+                    Text(failure.message)
+                case .negotiating(let stage):
+                    ProgressView(value: stage.progress)
+                        .tint(Color.charge)
+                        .frame(maxWidth: 220)
+                case .connecting:
+                    Text("Keep the charger nearby. It accepts one connection at a time, so fully close the Anker app first.")
+                case .bluetoothUnavailable(.unauthorized):
+                    Text("Allow Bluetooth for Canker in Settings to talk to your charger.")
+                default:
+                    if store.savedChargerID == nil {
+                        Text("Monitor and control your Anker Prime 160W charger over Bluetooth.")
+                    } else {
+                        Text("Waiting for your charger to come into range…")
+                    }
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+
+            if !store.isDemo {
+                VStack(spacing: 12) {
+                    if store.savedChargerID == nil || !store.phase.isBusy {
+                        Button {
+                            showingPicker = true
+                        } label: {
+                            Label("Find Charger", systemImage: "magnifyingglass")
+                                .frame(maxWidth: 240)
+                                .foregroundStyle(.black)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Color.charge)
+                        .controlSize(.large)
+                    }
+                    if case .bluetoothUnavailable(.unauthorized) = store.phase {
+                        Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+                            .buttonStyle(.glass)
+                    }
+                    Button("Try the Demo Charger") { store.enterDemo() }
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                }
+                .padding(.top, 6)
+            }
+        }
+        .padding(.horizontal)
     }
 }
 

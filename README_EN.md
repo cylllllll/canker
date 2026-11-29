@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="App/Canker/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="120" alt="Canker icon" />
+  <img src="docs/icon.png" width="120" alt="Canker icon" />
   <h1>Canker</h1>
   <p><strong>Monitor and control the Anker Prime 160W from your iPhone and iPad.</strong></p>
   <p><a href="README.md">简体中文</a> · English</p>
@@ -65,15 +65,23 @@ rewritten in native SwiftUI using the **Liquid Glass** design language, with one
 
 ## Design
 
-Canker sticks to system components so it inherits iOS 27's look and behaviour:
+The home screen is built around an **original 3D model of the charger**, made procedurally in RealityKit. Its top
+screen shows the live total and per-port readings, delivering ports light up yellow, and you can drag to turn it.
+No Anker renders or model files are used — those are Anker's copyrighted assets.
 
-- **Navigation**: `TabView` with `Tab`. On iPhone, a floating glass tab bar that minimizes on scroll
-  (`tabBarMinimizeBehavior`); on iPad, a top tab bar that becomes a sidebar (`.sidebarAdaptable`).
-- **Live power bar**: a `tabViewBottomAccessory` shows total and per-port power on the other tabs.
-- **Glass cards**: `glassEffect`, tinted with the port's colour while it charges, grouped in a `GlassEffectContainer`.
-- **Controls**: `.glass` / `.glassProminent` buttons, `ToolbarSpacer`, `Menu`, `Gauge`, `Form`, `ContentUnavailableView`.
-- **Background**: a load-reactive `MeshGradient`, so the glass has something to refract.
-- **Details**: `numericText` transitions, SF Symbol effects, haptics, and light / dark / tinted app icons.
+The interface follows Liquid Glass layering instead of turning everything into glass:
+
+| Layer | What lives there |
+|---|---|
+| Background | The plain system background, no gradients |
+| Content | The 3D model, readings and charts, on solid surfaces |
+| Controls | Liquid Glass floating above the content: port switches (glass capsules in a `GlassEffectContainer`, tinted yellow when on), toolbar, tab bar, the `tabViewBottomAccessory` live-power bar, `.glass` / `.glassProminent` buttons |
+
+There is one accent colour: **yellow means charging**. Anything delivering power is yellow; everything else stays
+neutral. In light mode, text uses a deeper amber so it stays legible.
+
+The app icon uses Icon Composer's layered format (`AppIcon.icon`): a glass gauge ring and a yellow glass bolt over
+graphite, rendered by the system for light, dark and tinted appearances.
 
 ## Install and connect
 
@@ -180,6 +188,8 @@ App/
     Support/                   Localized labels, error text, command runner
     Localizable.xcstrings      English / Simplified Chinese
     InfoPlist.xcstrings        Localized permission strings
+    Model3D/ChargerModel.swift Procedural 3D charger with a live screen
+    AppIcon.icon               Layered Liquid Glass app icon
 Packages/ChargerKit/
   Sources/A2687Protocol/       Frames, TLV, crypto, handshake, telemetry (from Charker)
   Sources/ChargerKit/
@@ -189,7 +199,6 @@ Packages/ChargerKit/
     EnergyLedger.swift         Energy integration and persistence
     AnkerAccountClient.swift   Account-ID lookup
   Tests/                       Protocol tests (XCTest) and ChargerKit tests (Swift Testing)
-Scripts/make-icon.swift        Renders the light / dark / tinted app icons
 docs/screenshots/              README screenshots
 ```
 

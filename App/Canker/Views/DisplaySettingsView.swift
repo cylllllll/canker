@@ -88,8 +88,6 @@ struct DisplaySettingsView: View {
                     Text("Turn off Auto-Rotate to choose which way the screen faces.")
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background { AmbientBackground(power: store.totalPower) }
             .navigationTitle("Display")
             .disabled(!store.phase.isReady)
             .onAppear(perform: syncBrightness)

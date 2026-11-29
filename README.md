@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="App/Canker/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="120" alt="Canker 图标" />
+  <img src="docs/icon.png" width="120" alt="Canker 图标" />
   <h1>Canker</h1>
   <p><strong>在 iPhone 和 iPad 上查看和控制 Anker Prime 160W 充电器。</strong></p>
   <p>简体中文 · <a href="README_EN.md">English</a></p>
@@ -64,15 +64,21 @@ Canker 是 **Anker Prime 160W（A2687）** 的非官方开源 iOS / iPadOS 应�
 
 ## 设计
 
-尽量只用系统组件，让应用自然继承 iOS 27 的外观与交互：
+首页是一台**原创的 3D 充电器模型**（RealityKit 程序化建模）：顶部屏幕实时显示总功率与各端口读数，正在输出的端口会亮起黄色。可以拖动旋转。
+没有使用 Anker 的产品渲染图或模型文件——那些是 Anker 的版权素材。
 
-- **导航**：`TabView` + `Tab`。iPhone 上是随滚动自动收起的悬浮玻璃标签栏（`tabBarMinimizeBehavior`），
-  iPad 上自动变为顶部标签栏 / 侧边栏（`.sidebarAdaptable`）。
-- **常驻功率条**：在其他标签页通过 `tabViewBottomAccessory` 显示实时总功率与各端口读数。
-- **玻璃卡片**：`glassEffect`，充电中的端口会带上端口色调；`GlassEffectContainer` 让相邻玻璃正确融合与过渡。
-- **控件**：`.glass` / `.glassProminent` 按钮、`ToolbarSpacer` 分组工具栏、`Menu`、`Gauge`、`Form`、`ContentUnavailableView`。
-- **背景**：随负载变化的 `MeshGradient`，让玻璃有内容可折射。
-- **细节**：数字使用 `numericText` 过渡，SF Symbols 动效，切换时的触感反馈，支持浅色 / 深色 / 着色图标。
+界面按 Liquid Glass 的层级来组织，而不是把所有东西都做成玻璃：
+
+| 层级 | 内容 |
+|---|---|
+| 背景层 | 纯系统背景色，没有渐变 |
+| 内容层 | 3D 模型、读数、图表，放在实色卡片上 |
+| 控件层 | 浮在内容之上的 Liquid Glass：端口开关（`GlassEffectContainer` 中的玻璃胶囊，开启时染成黄色）、工具栏、标签栏、`tabViewBottomAccessory` 实时功率条、`.glass` / `.glassProminent` 按钮 |
+
+配色只有一个强调色：**黄色代表充电**。所有正在输出功率的东西都是黄色，其余保持中性灰。
+浅色模式下文字用较深的琥珀色以保证可读性。
+
+应用图标用 Icon Composer 的分层格式（`AppIcon.icon`）：石墨底色上叠一层玻璃质感的仪表弧和一层黄色玻璃闪电，系统会为浅色、深色、着色模式分别渲染。
 
 ## 安装与连接
 
@@ -176,6 +182,8 @@ App/
     Support/                   本地化标签、错误提示、命令执行
     Localizable.xcstrings      英文 / 简体中文
     InfoPlist.xcstrings        权限说明本地化
+    Model3D/ChargerModel.swift 程序化 3D 充电器模型与实时屏幕
+    AppIcon.icon               分层 Liquid Glass 应用图标
 Packages/ChargerKit/
   Sources/A2687Protocol/       帧、TLV、加解密、握手状态机、遥测解码（来自 Charker）
   Sources/ChargerKit/
@@ -185,7 +193,6 @@ Packages/ChargerKit/
     EnergyLedger.swift         能耗积分与持久化
     AnkerAccountClient.swift   获取账号 ID 的登录客户端
   Tests/                       协议测试（XCTest）与 ChargerKit 测试（Swift Testing）
-Scripts/make-icon.swift        生成浅色 / 深色 / 着色应用图标
 docs/screenshots/              README 截图
 ```
 
