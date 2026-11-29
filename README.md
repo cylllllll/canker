@@ -69,7 +69,7 @@ Canker 是 **Anker Prime 160W（A2687）** 的非官方开源 iOS / iPadOS 应�
 需要 Xcode 27（iOS 27 SDK）。
 
 ```bash
-git clone <this repo> && cd canker
+git clone https://github.com/cylllllll/canker.git && cd canker
 open App/Canker.xcodeproj           # 选择你的开发团队后运行到真机
 ```
 
