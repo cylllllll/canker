@@ -3,69 +3,222 @@
   <h1>Canker</h1>
   <p><strong>Monitor and control the Anker Prime 160W from your iPhone and iPad.</strong></p>
   <p><a href="README.md">简体中文</a> · English</p>
+  <p>
+    <a href="https://github.com/cylllllll/canker/stargazers"><img src="https://img.shields.io/github/stars/cylllllll/canker?style=flat-square" alt="GitHub Stars" /></a>
+    <img src="https://img.shields.io/badge/iOS%20%7C%20iPadOS-27%2B-black?style=flat-square&logo=apple" alt="iOS 27+" />
+    <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
+    <img src="https://img.shields.io/badge/UI-SwiftUI%20%C2%B7%20Liquid%20Glass-3478F6?style=flat-square" alt="SwiftUI · Liquid Glass" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" /></a>
+  </p>
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" width="230" alt="Overview" />
-  <img src="docs/screenshots/charging.png" width="230" alt="Charging modes" />
-  <img src="docs/screenshots/energy.png" width="230" alt="Energy" />
+  <img src="docs/screenshots/overview.png" width="200" alt="Overview" />
+  <img src="docs/screenshots/charging.png" width="200" alt="Charging modes" />
+  <img src="docs/screenshots/display.png" width="200" alt="Display settings" />
+  <img src="docs/screenshots/energy.png" width="200" alt="Energy" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/ipad.png" width="820" alt="Overview on iPad" />
 </p>
 
-Canker is an unofficial, open-source iOS and iPadOS app for the **Anker Prime 160W (A2687)**, talking to the
-charger directly over Bluetooth. It builds on the protocol work in [Charker](https://github.com/qzz0518/Charker)
-(macOS / Windows) with an interface rewritten in native SwiftUI using the Liquid Glass design language.
+Canker is an unofficial, open-source iOS and iPadOS app for the **Anker Prime 160W (A2687)**. It talks to the
+charger directly over Bluetooth, with no cloud in between.
+
+The protocol layer comes from [Charker](https://github.com/qzz0518/Charker) (macOS / Windows). The interface is
+rewritten in native SwiftUI using the **Liquid Glass** design language, with one codebase for iPhone and iPad.
 
 > [!IMPORTANT]
-> Canker is an independent project, not affiliated with or endorsed by Anker. The protocol layer is Charker's,
-> verified on a 160W running Bluetooth firmware `v0.0.5.2`. Controls Charker marks as unverified on hardware
-> (custom charging mode, fixed allocation) are unverified here too.
+> Canker is an independent project, not affiliated with or endorsed by Anker.
+> The protocol layer is the one Charker verified on a 160W running Bluetooth firmware `v0.0.5.2`, but
+> **Canker itself has not yet been verified on hardware**. Controls Charker marks as unverified (custom charging
+> mode, fixed allocation) are unverified here too. Test reports from owners are very welcome.
+
+## Contents
+
+- [Features](#features)
+- [Design](#design)
+- [Install and connect](#install-and-connect)
+- [Troubleshooting](#troubleshooting)
+- [Privacy](#privacy)
+- [Build from source](#build-from-source)
+- [How it works](#how-it-works)
+- [Project layout](#project-layout)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Credits and license](#credits-and-license)
 
 ## Features
 
-- **Live overview**: total output against the 160 W budget; per-port power, voltage, current, cable rating and
-  fast-charge protocol; a stacked five-minute power chart.
-- **Port control**: switch C1 / C2 / C3 on and off; auto-off timers (15 min – 8 h) with a live countdown.
-- **Charging modes**: AI, Standard (C1 priority / dual laptop), and Custom (each port off or 15–140 W, 160 W total,
-  optional return to AI mode).
-- **Display**: brightness, auto-lock, language, auto-rotate and manual orientation.
-- **Energy**: per-day, per-port energy, 7 / 30-day charts, electricity cost, CSV export.
-- **Account**: email or mainland-China SMS sign-in used only to look up the account ID the charger is bound to,
-  or enter it by hand.
-- **Background & reconnect**: Bluetooth background mode and state restoration; reconnects automatically.
-- **Demo charger**: try everything without hardware; demo data never enters your history.
-- **English and Simplified Chinese.**
-
-Not yet ported from Charker: screensaver image upload, Apple Home (Matter), and the 250W (A2345) cloud charger.
+| Area | What you get |
+|---|---|
+| **Live overview** | Total output against the 160 W budget; per-port power, voltage, current, cable rating (60 W / 100 W / 240 W EPR) and fast-charge protocol (Apple PD, Samsung, Huawei SCP, Xiaomi…); a stacked five-minute power chart |
+| **Port control** | Switch C1 / C2 / C3 on and off; auto-off timers from 15 minutes to 8 hours with a live countdown |
+| **Charging modes** | AI; Standard (C1 max power first / dual laptop); Custom (each port off or 15–140 W, 160 W total, optional return to AI mode) |
+| **Display** | Brightness (25–100%), auto-lock (30 s to 12 h), language (EN / ZH / JA / DE), auto-rotate and manual orientation |
+| **Energy** | Per-day, per-port energy; 7 / 30-day charts; today, period and lifetime totals; electricity cost; CSV export |
+| **Anker account** | Email + password, or mainland-China phone + SMS code, used only to look up the account ID the charger is bound to; or paste the ID |
+| **Background & reconnect** | Bluetooth background mode and state restoration; automatic reconnect with backoff; remembers your charger |
+| **Demo charger** | A built-in simulated charger to try every screen and control; demo data never enters your history |
+| **Diagnostics** | A shareable connection log for bug reports |
+| **Languages** | English and Simplified Chinese (String Catalog) |
 
 ## Design
 
-`TabView` with `Tab` (floating glass tab bar that minimizes on scroll; a sidebar on iPad), a
-`tabViewBottomAccessory` live-power bar, `glassEffect` cards tinted by port inside a `GlassEffectContainer`,
-`.glass` / `.glassProminent` buttons, `ToolbarSpacer`, and a load-reactive `MeshGradient` behind it all. Everything
-else is stock: `Form`, `Gauge`, Swift Charts, `ContentUnavailableView`, `ShareLink`, SF Symbol effects.
+Canker sticks to system components so it inherits iOS 27's look and behaviour:
 
-## Connect
+- **Navigation**: `TabView` with `Tab`. On iPhone, a floating glass tab bar that minimizes on scroll
+  (`tabBarMinimizeBehavior`); on iPad, a top tab bar that becomes a sidebar (`.sidebarAdaptable`).
+- **Live power bar**: a `tabViewBottomAccessory` shows total and per-port power on the other tabs.
+- **Glass cards**: `glassEffect`, tinted with the port's colour while it charges, grouped in a `GlassEffectContainer`.
+- **Controls**: `.glass` / `.glassProminent` buttons, `ToolbarSpacer`, `Menu`, `Gauge`, `Form`, `ContentUnavailableView`.
+- **Background**: a load-reactive `MeshGradient`, so the glass has something to refract.
+- **Details**: `numericText` transitions, SF Symbol effects, haptics, and light / dark / tinted app icons.
 
-1. **Fully quit the Anker app on your phone**: the charger takes one Bluetooth connection at a time.
-2. Sign in under **Settings › Anker Account** (or paste the account ID). Newer firmware only streams to its owner.
-3. Choose your charger from **Overview › Find Charger**. Canker reconnects on its own after that.
+## Install and connect
+
+Canker is not on the App Store yet; [build it from source](#build-from-source).
+
+1. **Fully quit the Anker app on your phone.** The 160W accepts one Bluetooth connection at a time.
+2. In Canker, open **Settings › Anker Account** and sign in with the account the charger is bound to (or paste
+   the 40-character account ID).
+3. Go to **Overview › Find Charger** and pick your charger. Its name usually starts with `ASHDJW`.
 4. To switch ports or set timers, turn on **Settings › Allow Port Control**.
 
-## Build
+Canker remembers the charger and reconnects whenever it is in range.
 
-Requires Xcode 27 (iOS 27 SDK). Open `App/Canker.xcodeproj`, pick your team, and run on a device (Bluetooth does
-not work in the simulator). In the simulator, launch with `-demo` (and optionally `-tab energy`) to use the
-demo charger. Protocol and session tests run on the Mac: `cd Packages/ChargerKit && swift test`.
+## Troubleshooting
+
+**The charger doesn't show up.** Something else is probably connected to it. Fully quit the Anker app; if needed,
+disconnect it in the system Bluetooth settings, or unplug the charger and plug it back in.
+
+**It connects, then drops, or stays on "Securing Connection…".** Newer firmware only streams to the account it is
+bound to. Sign in with the right account; without an account ID the charger may disconnect every minute.
+
+**"The charger did not accept this Anker account."** Readings may continue, but controls will be refused. Make
+sure you signed in with the account that owns the charger in the Anker app.
+
+**Port switches do nothing.** Turn on **Settings › Allow Port Control** first. It is off by default because turning
+a port off cuts power to whatever is plugged in.
+
+**Why do display language and standard allocation show "Not Set"?** The charger doesn't report these two settings
+back, so Canker can only show the last value sent from this device.
+
+**Why sign in at all? Is my password stored?** Only to get the account ID, which goes to the charger during the
+Bluetooth handshake. The password is encrypted, sent only to Anker, and never stored.
 
 ## Privacy
 
-Charger data stays on local Bluetooth. Your password goes, encrypted, only to Anker to look up your account ID;
-Canker keeps the ID and nothing else. History and settings stay on the device. No server, no analytics.
+- Charger data travels over local Bluetooth only.
+- When you sign in, your password is encrypted the way Anker's own app does it (ECDH + AES) and sent only to Anker
+  to look up your account ID. Canker keeps the ID and nothing else — no password, no token.
+- Energy history and settings stay on the device. There is no Canker server and no analytics SDK.
+- The serial number and Bluetooth address are blurred in Settings until you tap them.
 
-## Credits and License
+## Build from source
 
-Protocol implementation from [Charker](https://github.com/qzz0518/Charker), which draws on
-[SolixBLE](https://github.com/flip-dots/SolixBLE),
-[Anker_Prime_160W_WebBLE](https://github.com/Hyper-Beast/Anker_Prime_160W_WebBLE) and
-[anker-solix-api](https://github.com/thomluther/anker-solix-api).
+**Requirements:** Xcode 27 (iOS 27 SDK) and a device running iOS / iPadOS 27.
+
+```bash
+git clone https://github.com/cylllllll/canker.git
+cd canker
+open App/Canker.xcodeproj
+```
+
+Choose your own team under **Signing & Capabilities** (change the bundle identifier if needed) and run on a device.
+
+Bluetooth only works on real hardware. In the simulator, use the demo charger:
+
+```bash
+# Start on the demo charger and open a tab: overview / charging / display / energy / settings
+xcrun simctl launch booted io.github.canker.Canker -demo -tab energy
+```
+
+The protocol and session layer is a standalone Swift package that tests on the Mac:
+
+```bash
+cd Packages/ChargerKit
+swift test
+```
+
+## How it works
+
+```
+┌──────────────────────────── App (SwiftUI) ────────────────────────────┐
+│  Overview · Charging · Display · Energy · Settings                    │
+│                     │ @Observable                                     │
+│              ChargerStore ── EnergyLedger (local JSON)                │
+│                     │ ChargerLink protocol                            │
+│        ┌────────────┴─────────────┐                                   │
+│  BLEChargerLink             SimulatedChargerLink (demo)               │
+│        │ CoreBluetooth                                                │
+└────────┼──────────────────────────────────────────────────────────────┘
+         │  A2687Protocol: frames · TLV · AES-GCM · ECDH handshake · telemetry
+         ▼
+   Anker Prime 160W (GATT service 8C850001-…)
+```
+
+1. **Handshake**: negotiate capabilities and MTU under the firmware's static key, derive a session key over P-256
+   ECDH, then send the time zone and account identity (`0x0027`).
+2. **Start the stream**: read-all (`0x0200`), bind confirmation (`0x020A`) and the realtime trigger (`0x020B`);
+   the charger then reports every port about once a second (`0x0300`).
+3. **Keep-alive**: a probe every 6 s, with a read-all on alternate ticks; 20 s without data counts as a dead
+   session and triggers a reconnect.
+4. **Control**: port on/off `0x0207`, timers `0x0209`, charging mode `0x0206`, fixed allocation `0x0205`, display
+   `0x0202`–`0x020D`. Every write is followed by a fresh read rather than trusting the ACK alone.
+
+See the comments in `Packages/ChargerKit/Sources/A2687Protocol/` (from Charker) for the protocol details.
+
+## Project layout
+
+```
+App/
+  Canker.xcodeproj
+  Canker/                      SwiftUI app (folder-synchronized group)
+    App/CankerApp.swift        Entry point
+    Views/                     Overview, charging, display, energy, settings, sign-in
+    Support/                   Localized labels, error text, command runner
+    Localizable.xcstrings      English / Simplified Chinese
+    InfoPlist.xcstrings        Localized permission strings
+Packages/ChargerKit/
+  Sources/A2687Protocol/       Frames, TLV, crypto, handshake, telemetry (from Charker)
+  Sources/ChargerKit/
+    BLEChargerLink.swift       CoreBluetooth link, handshake, polling, reconnect, restoration
+    SimulatedChargerLink.swift Demo charger
+    ChargerStore.swift         Observable state and preferences
+    EnergyLedger.swift         Energy integration and persistence
+    AnkerAccountClient.swift   Account-ID lookup
+  Tests/                       Protocol tests (XCTest) and ChargerKit tests (Swift Testing)
+Scripts/make-icon.swift        Renders the light / dark / tinted app icons
+docs/screenshots/              README screenshots
+```
+
+## Roadmap
+
+- [ ] Verify connection and every control on hardware
+- [ ] Widgets and Control Center controls (total power, port switches)
+- [ ] Live Activity / Dynamic Island for charging power
+- [ ] App Intents and Shortcuts
+- [ ] Screensaver cover upload (the protocol is already in `CoverCommands.swift`)
+- [ ] Hourly energy breakdown
+- [ ] Anker Prime Charger 250W (A2345, via the Anker cloud)
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+- For device behaviour, include the firmware version (Settings › Device), steps to reproduce, and the connection log.
+- **Do not** upload account IDs, serial numbers, Bluetooth addresses or raw captures.
+- Run `swift test` and make sure the app builds for the iOS simulator before opening a PR.
+- Add a Simplified Chinese translation in `Localizable.xcstrings` for any new interface text.
+
+## Credits and license
+
+- Protocol implementation from [Charker](https://github.com/qzz0518/Charker) (MIT) — thanks to
+  [@zerah_eth](https://x.com/zerah_eth) for the reverse-engineering and hardware verification.
+- Charker in turn draws on [SolixBLE](https://github.com/flip-dots/SolixBLE),
+  [Anker_Prime_160W_WebBLE](https://github.com/Hyper-Beast/Anker_Prime_160W_WebBLE) and
+  [anker-solix-api](https://github.com/thomluther/anker-solix-api).
+
 Released under the [MIT License](LICENSE); see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+Anker and Anker Prime are trademarks of Anker Innovations and are not covered by this license.
