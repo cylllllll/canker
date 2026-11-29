@@ -28,10 +28,10 @@ public struct SavedCharger: Codable, Equatable, Identifiable, Sendable {
         self.lastConnectedAt = lastConnectedAt
     }
 
-    /// What to call it in the interface.
+    /// What to call it in the interface. The advertised Bluetooth name embeds
+    /// the serial number, so it is not used as a title.
     public var displayName: String {
-        if !nickname.isEmpty { return nickname }
-        return advertisedName ?? "Anker Prime 160W"
+        nickname.isEmpty ? "Anker Prime 160W" : nickname
     }
 
     public static func normalized(_ nickname: String) -> String {

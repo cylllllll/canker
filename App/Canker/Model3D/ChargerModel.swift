@@ -220,19 +220,92 @@ final class ChargerModel {
         group.addChild(band)
         cableBands.append(band)
 
-        // Strain relief, then a cord falling away below the charger.
+        // Strain relief, then one smooth cord: a cubic Bézier that leaves the
+        // plug along the port's axis and turns to hang straight down, swept
+        // into a single tube so there are no joints to read as kinks.
         let back = port.position + port.normal * (plugLength + 0.0004)
-        let bend = back + port.normal * 0.012 + SIMD3<Float>(0, -0.008, 0)
-        let segments: [(SIMD3<Float>, SIMD3<Float>, Float)] = [(back, bend, 0.0016), (bend, port.cableEnd, 0.0014)]
-        for (start, end, radius) in segments {
-            let direction = end - start
-            let length = simd_length(direction)
-            let cord = ModelEntity(mesh: .generateCylinder(height: length, radius: radius), materials: [cordMaterial])
-            cord.position = (start + end) / 2
-            cord.orientation = simd_quatf(from: [0, 1, 0], to: direction / length)
-            group.addChild(cord)
+        let reliefEnd = back + port.normal * 0.006
+        if let relief = Self.tube(along: [back, reliefEnd], radius: 0.0021) {
+            group.addChild(ModelEntity(mesh: relief, materials: [cordMaterial]))
+        }
+        let end = port.cableEnd
+        let drop = max(0.02, reliefEnd.y - end.y)
+        let path = Self.bezier(
+            reliefEnd,
+            reliefEnd + port.normal * 0.018,
+            end + SIMD3<Float>(0, drop * 0.55, 0),
+            end,
+            samples: 40
+        )
+        if let cord = Self.tube(along: path, radius: 0.0015) {
+            group.addChild(ModelEntity(mesh: cord, materials: [cordMaterial]))
         }
         return group
+    }
+
+    // MARK: Cable geometry
+
+    static func bezier(
+        _ p0: SIMD3<Float>, _ p1: SIMD3<Float>, _ p2: SIMD3<Float>, _ p3: SIMD3<Float>, samples: Int
+    ) -> [SIMD3<Float>] {
+        (0...samples).map { index in
+            let t = Float(index) / Float(samples)
+            let u = 1 - t
+            let a = u * u * u * p0
+            let b = 3 * u * u * t * p1
+            let c = 3 * u * t * t * p2
+            return a + b + c + t * t * t * p3
+        }
+    }
+
+    /// A round tube swept along `points`, using parallel-transported frames so
+    /// the surface never twists.
+    static func tube(along points: [SIMD3<Float>], radius: Float, sides: Int = 14) -> MeshResource? {
+        guard points.count >= 2 else { return nil }
+        var tangents: [SIMD3<Float>] = points.indices.map { index in
+            let previous = points[max(0, index - 1)]
+            let next = points[min(points.count - 1, index + 1)]
+            return simd_normalize(next - previous)
+        }
+        tangents = tangents.map { $0.x.isNaN ? SIMD3<Float>(0, -1, 0) : $0 }
+
+        // Initial normal: anything not parallel to the first tangent.
+        let seed: SIMD3<Float> = abs(tangents[0].y) < 0.9 ? [0, 1, 0] : [1, 0, 0]
+        var normal = simd_normalize(simd_cross(simd_cross(tangents[0], seed), tangents[0]))
+
+        var positions: [SIMD3<Float>] = []
+        var normals: [SIMD3<Float>] = []
+        positions.reserveCapacity(points.count * (sides + 1))
+        for (index, point) in points.enumerated() {
+            if index > 0 {
+                // Parallel transport: rotate the previous normal onto the new tangent.
+                let rotation = simd_quatf(from: tangents[index - 1], to: tangents[index])
+                normal = simd_normalize(rotation.act(normal))
+            }
+            let binormal = simd_normalize(simd_cross(tangents[index], normal))
+            for side in 0...sides {
+                let angle = Float(side) / Float(sides) * 2 * .pi
+                let direction = cos(angle) * normal + sin(angle) * binormal
+                positions.append(point + direction * radius)
+                normals.append(direction)
+            }
+        }
+
+        var indices: [UInt32] = []
+        let ring = UInt32(sides + 1)
+        for row in 0..<UInt32(points.count - 1) {
+            for side in 0..<UInt32(sides) {
+                let a = row * ring + side, b = a + 1
+                let c = a + ring, d = c + 1
+                indices += [a, c, b, b, c, d]
+            }
+        }
+
+        var descriptor = MeshDescriptor(name: "cable")
+        descriptor.positions = MeshBuffers.Positions(positions)
+        descriptor.normals = MeshBuffers.Normals(normals)
+        descriptor.primitives = .triangles(indices)
+        return try? MeshResource.generate(from: [descriptor])
     }
 
     // MARK: Live state
