@@ -39,6 +39,9 @@ struct RootView: View {
         .tabViewBottomAccessory(isEnabled: store.telemetry != nil && tab != .overview) {
             LivePowerAccessory()
         }
+        .fullScreenCover(isPresented: Binding(get: { !store.hasCompletedSetup }, set: { _ in })) {
+            OnboardingView()
+        }
     }
 }
 

@@ -4,12 +4,42 @@
     "%@ W": {
       "shouldTranslate": false
     },
+    "%lld h": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟"
+          }
+        }
+      }
+    },
     "1 Minute": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "1 分钟"
+          }
+        }
+      }
+    },
+    "1 minute to 23 h 55 min.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 分钟到 23 小时 55 分钟。"
           }
         }
       }
@@ -40,16 +70,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "240 W EPR 线缆"
-          }
-        }
-      }
-    },
-    "30 Days": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30 天"
           }
         }
       }
@@ -104,12 +124,12 @@
         }
       }
     },
-    "7 Days": {
+    "A picture pushed to the charger stays in its memory and cannot be deleted. Stopping partway does not remove what was already written.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 天"
+            "value": "推送到充电器的图片会留在它的存储里，无法删除。中途停止也不会撤回已经写入的部分。"
           }
         }
       }
@@ -150,6 +170,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "已设置账号 ID"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活跃时长"
+          }
+        }
+      }
+    },
+    "Add Charger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加充电器"
+          }
+        }
+      }
+    },
+    "Add Screensaver": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加屏保"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "All Time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
           }
         }
       }
@@ -230,6 +300,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "自动旋转"
+          }
+        }
+      }
+    },
+    "Average": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
           }
         }
       }
@@ -364,12 +454,42 @@
         }
       }
     },
+    "Canker": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canker"
+          }
+        }
+      }
+    },
+    "Canker Diagnostics.txt": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canker 诊断报告.txt"
+          }
+        }
+      }
+    },
     "Canker Energy.csv": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Canker 能耗.csv"
+          }
+        }
+      }
+    },
+    "Canker Energy.json": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canker 能耗.json"
           }
         }
       }
@@ -390,16 +510,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Canker 将不再自动连接它。能耗记录会保留。"
-          }
-        }
-      }
-    },
-    "Charger": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充电器"
           }
         }
       }
@@ -444,12 +554,172 @@
         }
       }
     },
+    "Checking the charger’s screen…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在确认充电器屏幕…"
+          }
+        }
+      }
+    },
     "Choose the region your Anker account was created in.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "请选择注册 Anker 账号时所在的国家或地区。"
+          }
+        }
+      }
+    },
+    "Choose what the 3D charger’s screen shows on the Overview.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择总览页 3D 充电器屏幕上显示的内容。"
+          }
+        }
+      }
+    },
+    "Clear All History": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空全部记录"
+          }
+        }
+      }
+    },
+    "Clear All History…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空全部记录…"
+          }
+        }
+      }
+    },
+    "Clear History": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空记录"
+          }
+        }
+      }
+    },
+    "Clear This Month": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本月"
+          }
+        }
+      }
+    },
+    "Clear This Month…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本月的记录…"
+          }
+        }
+      }
+    },
+    "Clear This Week": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本周"
+          }
+        }
+      }
+    },
+    "Clear This Week…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本周的记录…"
+          }
+        }
+      }
+    },
+    "Clear Today": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空今天"
+          }
+        }
+      }
+    },
+    "Clear Today…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空今天的记录…"
+          }
+        }
+      }
+    },
+    "Clear all energy records?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空全部能耗记录？"
+          }
+        }
+      }
+    },
+    "Clear this month’s energy records?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本月的能耗记录？"
+          }
+        }
+      }
+    },
+    "Clear this week’s energy records?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空本周的能耗记录？"
+          }
+        }
+      }
+    },
+    "Clear today’s energy records?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空今天的能耗记录？"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
           }
         }
       }
@@ -514,6 +784,16 @@
         }
       }
     },
+    "Continue": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
+    },
     "Controls": {
       "localizations": {
         "zh-Hans": {
@@ -530,6 +810,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法应用"
+          }
+        }
+      }
+    },
+    "Crop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裁剪"
           }
         }
       }
@@ -554,12 +844,12 @@
         }
       }
     },
-    "Day": {
+    "Custom…": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "日期"
+            "value": "自定义…"
           }
         }
       }
@@ -634,12 +924,32 @@
         }
       }
     },
+    "Drag to move and pinch to zoom. The charger’s screen is 240 × 240 pixels.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动移动位置，双指缩放。充电器屏幕为 240 × 240 像素。"
+          }
+        }
+      }
+    },
     "Dual Laptop": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "双笔记本"
+          }
+        }
+      }
+    },
+    "Each continuous connection to the charger appears here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一段连续连接都会出现在这里。"
           }
         }
       }
@@ -674,6 +984,16 @@
         }
       }
     },
+    "End Session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束本次统计"
+          }
+        }
+      }
+    },
     "Energy": {
       "localizations": {
         "zh-Hans": {
@@ -684,22 +1004,12 @@
         }
       }
     },
-    "Energy by Day": {
+    "Energy is estimated on this device from the charger’s live readings while Canker is connected. Time when Canker is not connected is not counted. Demo data is never recorded.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每日能耗"
-          }
-        }
-      }
-    },
-    "Energy is recorded while Canker is connected to your charger. Demo data is never recorded.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canker 连接充电器时会记录能耗。演示数据不会被记录。"
+            "value": "能耗由本机根据 Canker 连接时充电器的实时读数推算。未连接的时间不计入，演示数据不会被记录。"
           }
         }
       }
@@ -710,6 +1020,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "英语"
+          }
+        }
+      }
+    },
+    "Enter 0 to hide cost estimates.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 0 可关闭电费估算。"
           }
         }
       }
@@ -754,32 +1074,22 @@
         }
       }
     },
-    "Erase History": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "清除记录"
-          }
-        }
-      }
-    },
-    "Erase all energy history?": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "清除全部能耗记录？"
-          }
-        }
-      }
-    },
     "Explore Canker with a simulated charger. Demo readings are never added to your energy history.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "用模拟充电器体验 Canker。演示读数不会计入能耗记录。"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出"
           }
         }
       }
@@ -794,6 +1104,26 @@
         }
       }
     },
+    "Export Diagnostics": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出诊断报告"
+          }
+        }
+      }
+    },
+    "Export JSON": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出 JSON"
+          }
+        }
+      }
+    },
     "Find Charger": {
       "localizations": {
         "zh-Hans": {
@@ -804,12 +1134,12 @@
         }
       }
     },
-    "Find Chargers": {
+    "Find Your Charger": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "查找充电器"
+            "value": "查找你的充电器"
           }
         }
       }
@@ -844,16 +1174,6 @@
         }
       }
     },
-    "Forget This Charger": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "忘记此充电器"
-          }
-        }
-      }
-    },
     "Forget this charger?": {
       "localizations": {
         "zh-Hans": {
@@ -880,6 +1200,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "德语"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始"
+          }
+        }
+      }
+    },
+    "Give this charger a name, such as Desk or Bedroom.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "给这台充电器起个名字，比如「书桌」或「卧室」。"
+          }
+        }
+      }
+    },
+    "Hours": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小时"
+          }
+        }
+      }
+    },
+    "I understand pushed pictures can’t be deleted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我知道推上去的图片删不掉"
           }
         }
       }
@@ -924,16 +1284,6 @@
         }
       }
     },
-    "Last 30 Days": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "近 30 天"
-          }
-        }
-      }
-    },
     "Last 5 Minutes": {
       "localizations": {
         "zh-Hans": {
@@ -944,12 +1294,22 @@
         }
       }
     },
-    "Last 7 Days": {
+    "Last connected %@": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "近 7 天"
+            "value": "上次连接：%@"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍后"
           }
         }
       }
@@ -974,12 +1334,22 @@
         }
       }
     },
-    "Lifetime": {
+    "Live Readings on Model": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "累计"
+            "value": "模型显示实时读数"
+          }
+        }
+      }
+    },
+    "Load Profile": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "负载分布"
           }
         }
       }
@@ -1014,6 +1384,26 @@
         }
       }
     },
+    "Metric": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指标"
+          }
+        }
+      }
+    },
+    "Minutes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分钟"
+          }
+        }
+      }
+    },
     "Model": {
       "localizations": {
         "zh-Hans": {
@@ -1030,6 +1420,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "通过蓝牙查看和控制你的 Anker Prime 160W 充电器。"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月"
+          }
+        }
+      }
+    },
+    "My Chargers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的充电器"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
           }
         }
       }
@@ -1084,6 +1504,16 @@
         }
       }
     },
+    "No records in this range yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个范围内还没有记录。"
+          }
+        }
+      }
+    },
     "Not Connected": {
       "localizations": {
         "zh-Hans": {
@@ -1100,6 +1530,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "未设置"
+          }
+        }
+      }
+    },
+    "Not on the charger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未推送到充电器"
           }
         }
       }
@@ -1184,6 +1624,16 @@
         }
       }
     },
+    "Peak": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "峰值"
+          }
+        }
+      }
+    },
     "Per kWh": {
       "localizations": {
         "zh-Hans": {
@@ -1234,12 +1684,72 @@
         }
       }
     },
+    "Preparing…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备…"
+          }
+        }
+      }
+    },
     "Price": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "价格"
+          }
+        }
+      }
+    },
+    "Push": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送"
+          }
+        }
+      }
+    },
+    "Push to Charger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送到充电器"
+          }
+        }
+      }
+    },
+    "Push to Charger…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送到充电器…"
+          }
+        }
+      }
+    },
+    "Pushed to the charger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已推送到充电器"
+          }
+        }
+      }
+    },
+    "Pushing takes about half a minute. Keep the charger nearby; charging is not interrupted.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送约需半分钟。请让充电器保持在附近，充电不会中断。"
           }
         }
       }
@@ -1294,22 +1804,32 @@
         }
       }
     },
+    "Rename": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名"
+          }
+        }
+      }
+    },
+    "Rename Charger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名充电器"
+          }
+        }
+      }
+    },
     "Resend in %llds": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld 秒后重发"
-          }
-        }
-      }
-    },
-    "Reset History": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "清除记录"
           }
         }
       }
@@ -1354,22 +1874,42 @@
         }
       }
     },
-    "Saved Charger": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已保存的充电器"
-          }
-        }
-      }
-    },
     "Screen": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "屏幕"
+          }
+        }
+      }
+    },
+    "Screensaver": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏保"
+          }
+        }
+      }
+    },
+    "Screensaver Preview": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏保预览"
+          }
+        }
+      }
+    },
+    "Screensavers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏保"
           }
         }
       }
@@ -1394,6 +1934,16 @@
         }
       }
     },
+    "See and control your Anker Prime 160W over Bluetooth: live power for every port, charging modes, the charger’s screen and your energy use.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过蓝牙查看和控制 Anker Prime 160W：每个端口的实时功率、充电模式、充电器屏幕和你的用电量。"
+          }
+        }
+      }
+    },
     "Send Code": {
       "localizations": {
         "zh-Hans": {
@@ -1404,12 +1954,42 @@
         }
       }
     },
+    "Sending picture…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在发送图片…"
+          }
+        }
+      }
+    },
     "Serial Number": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "序列号"
+          }
+        }
+      }
+    },
+    "Session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次"
+          }
+        }
+      }
+    },
+    "Sessions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接旅程"
           }
         }
       }
@@ -1430,6 +2010,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "设置"
+          }
+        }
+      }
+    },
+    "Share by Port": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端口构成"
+          }
+        }
+      }
+    },
+    "Show Again on Charger": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在充电器上重新显示"
+          }
+        }
+      }
+    },
+    "Show on Model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在模型上显示"
+          }
+        }
+      }
+    },
+    "Show your own pictures on the 3D model and push them to the charger’s screen.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把自己的图片显示在 3D 模型上，并推送到充电器屏幕。"
+          }
+        }
+      }
+    },
+    "Shown on Model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型正在显示"
           }
         }
       }
@@ -1484,6 +2114,26 @@
         }
       }
     },
+    "Skip for Now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时跳过"
+          }
+        }
+      }
+    },
+    "Some firmware only accepts pictures pushed by the official app.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分固件可能只接受官方 App 推送的图片。"
+          }
+        }
+      }
+    },
     "Standard": {
       "localizations": {
         "zh-Hans": {
@@ -1504,12 +2154,32 @@
         }
       }
     },
-    "Status": {
+    "Start": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "状态"
+            "value": "开始"
+          }
+        }
+      }
+    },
+    "Starting transfer…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在开始传输…"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
           }
         }
       }
@@ -1534,6 +2204,26 @@
         }
       }
     },
+    "Tap a charger to switch to it. Swipe to rename or forget.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点切换充电器，左滑可重命名或忘记。"
+          }
+        }
+      }
+    },
+    "That picture could not be imported.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这张图片无法导入。"
+          }
+        }
+      }
+    },
     "That value is out of range.": {
       "localizations": {
         "zh-Hans": {
@@ -1550,6 +2240,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "160W 只向绑定它的 Anker 账号持续推送数据。Canker 只登录一次以获取账号 ID，不会保存密码。"
+          }
+        }
+      }
+    },
+    "The 160W only keeps streaming to the Anker account it is bound to. Without it, the charger may disconnect every minute and refuse controls. Canker signs in once to look up the account ID; your password is never stored.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "160W 只向绑定它的 Anker 账号持续推送数据。不登录时，充电器可能每分钟断开一次，并拒绝控制操作。Canker 只登录一次以获取账号 ID，不会保存密码。"
           }
         }
       }
@@ -1620,6 +2320,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "充电器未连接。"
+          }
+        }
+      }
+    },
+    "The charger is showing your screensaver.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电器正在显示你的屏保。"
+          }
+        }
+      }
+    },
+    "The charger keeps four custom pictures. Pushing a fifth replaces one of them, and the charger does not say which. Pictures on the charger cannot be deleted from it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电器内固定保存 4 张自定义图片。推第 5 张会挤掉其中一张，不确定是哪一张。推送到充电器的图片无法删除。"
           }
         }
       }
@@ -1714,6 +2434,26 @@
         }
       }
     },
+    "The push did not finish.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送没有完成。"
+          }
+        }
+      }
+    },
+    "The report includes connection steps, readings and firmware details. Serial number, Bluetooth address and account ID are redacted.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告包含连接步骤、读数和固件信息。序列号、蓝牙地址和账号 ID 已脱敏。"
+          }
+        }
+      }
+    },
     "The secure connection could not be set up.": {
       "localizations": {
         "zh-Hans": {
@@ -1730,6 +2470,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "服务器返回了无法解析的内容。"
+          }
+        }
+      }
+    },
+    "This Month": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月"
+          }
+        }
+      }
+    },
+    "This Session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次"
+          }
+        }
+      }
+    },
+    "This Week": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周"
+          }
+        }
+      }
+    },
+    "This cannot be undone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一步无法撤回"
+          }
+        }
+      }
+    },
+    "This cannot be undone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作无法撤销。"
           }
         }
       }
@@ -1774,6 +2564,26 @@
         }
       }
     },
+    "Touch the chart to inspect a bar.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸图表查看具体数值。"
+          }
+        }
+      }
+    },
+    "Trend": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趋势"
+          }
+        }
+      }
+    },
     "Try the Demo Charger": {
       "localizations": {
         "zh-Hans": {
@@ -1790,6 +2600,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭 %@"
+          }
+        }
+      }
+    },
+    "Turn Off %@ After": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 定时关闭"
           }
         }
       }
@@ -1914,6 +2734,16 @@
         }
       }
     },
+    "Value": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数值"
+          }
+        }
+      }
+    },
     "Verification Code": {
       "localizations": {
         "zh-Hans": {
@@ -1934,6 +2764,16 @@
         }
       }
     },
+    "Vignette": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗角"
+          }
+        }
+      }
+    },
     "Waiting for your charger to come into range…": {
       "localizations": {
         "zh-Hans": {
@@ -1944,12 +2784,32 @@
         }
       }
     },
+    "Week": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周"
+          }
+        }
+      }
+    },
     "Your credentials go only to Anker’s servers, encrypted, to look up your account ID. Canker stores the ID and nothing else.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "你的凭据只会加密发送到 Anker 服务器，用于获取账号 ID。Canker 只保存这个 ID。"
+          }
+        }
+      }
+    },
+    "Zoom": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放"
           }
         }
       }

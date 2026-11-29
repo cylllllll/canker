@@ -67,6 +67,7 @@ public final class BLEChargerLink: NSObject, ChargerLink {
     private var pendingWrites: [CheckedContinuation<Void, Error>] = []
     private var waiters: [UUID: Waiter] = [:]
     private var waitOrder: [UInt16: [UUID]] = [:]
+    private var coverTransfer: CoverTransferSession?
 
     private let serviceUUID = CBUUID(string: A2687.primaryService)
     private let advertisedUUID = CBUUID(string: A2687.advertisedService)
@@ -156,6 +157,42 @@ public final class BLEChargerLink: NSObject, ChargerLink {
         }
         // Read the state back rather than trusting the ACK alone.
         _ = try? await send(CommandEncoder.readAll(), await: A2687.Opcode.realtimeReport)
+    }
+
+    // MARK: - Screensaver covers
+
+    public func pushCover(
+        jpeg: [UInt8], reference: CoverImageReference,
+        onProgress: @escaping @Sendable (CoverTransferProgress) -> Void
+    ) async throws -> CoverTransferOutcome {
+        guard engine?.stage == .sessionReady else { throw CommandError.notReady }
+        guard coverTransfer == nil else { throw CoverTransferError.alreadyRunning }
+        // Polling is held for the whole push: a probe interleaved with the
+        // slices would race the transfer's own acknowledgements.
+        let transfer = CoverTransferSession(link: BLECoverLink(link: self))
+        coverTransfer = transfer
+        defer { coverTransfer = nil }
+        log("cover push: \(jpeg.count) B")
+        return try await transfer.push(jpeg: jpeg, as: reference, acknowledgedIrreversible: true, onProgress: onProgress)
+    }
+
+    public func cancelCoverPush() {
+        guard let coverTransfer else { return }
+        Task { await coverTransfer.cancel() }
+    }
+
+    public func selectCover(_ reference: CoverImageReference) async throws -> UInt16? {
+        guard engine?.stage == .sessionReady else { throw CommandError.notReady }
+        return try await CoverTransferSession(link: BLECoverLink(link: self)).select(reference)
+    }
+
+    public func readCoverPictureID() async throws -> UInt16? {
+        guard engine?.stage == .sessionReady else { throw CommandError.notReady }
+        return try await BLECoverLink(link: self).readCoverPictureID()
+    }
+
+    func sendWithoutReply(_ message: OutgoingMessage) async throws {
+        try await dispatch([message])
     }
 
     // MARK: - Connection management
@@ -410,7 +447,7 @@ public final class BLEChargerLink: NSObject, ChargerLink {
     }
 
     private func poll(tick: Int) async {
-        guard engine?.stage == .sessionReady else { return }
+        guard engine?.stage == .sessionReady, coverTransfer == nil else { return }
         var messages = [CommandEncoder.realtimeProbe(
             countryCode: configuration.countryCode, ownerUserID: configuration.ownerUserID
         )]
@@ -476,7 +513,9 @@ public final class BLEChargerLink: NSObject, ChargerLink {
         guard reply.isOK else { throw CommandError.rejected(opcode, status: reply.status ?? 0xFF) }
     }
 
-    private func send(_ message: OutgoingMessage, await opcode: UInt16) async throws -> Payload {
+    func send(
+        _ message: OutgoingMessage, await opcode: UInt16, timeout: Duration? = nil
+    ) async throws -> Payload {
         let id = UUID()
         waiters[id] = Waiter(opcode: opcode)
         waitOrder[opcode, default: []].append(id)
@@ -490,7 +529,7 @@ public final class BLEChargerLink: NSObject, ChargerLink {
             removeWaiter(id)
             return try result.get()
         }
-        let timeout = configuration.replyTimeout
+        let timeout = timeout ?? configuration.replyTimeout
         let timer = Task { [weak self] in
             try? await Task.sleep(for: timeout)
             guard !Task.isCancelled else { return }
@@ -686,6 +725,44 @@ extension BLEChargerLink: @preconcurrency CBPeripheralDelegate {
         } else {
             continuation.resume()
         }
+    }
+}
+
+/// Drives ``CoverTransferSession`` over the Bluetooth link.
+/// Ported from Charker's `CoverTransferAdapter` (MIT).
+struct BLECoverLink: CoverTransferLink {
+    let link: BLEChargerLink
+
+    func selectCover(_ image: CoverImageReference) async throws -> Payload {
+        try await link.send(CoverCommands.selectCover(image), await: A2687.Opcode.setScreensaver)
+    }
+
+    func beginCoverTransfer(_ ticket: CoverTransferTicket) async throws -> Payload {
+        try await link.send(CoverCommands.startTransfer(ticket), await: A2687.Opcode.coverTransferStart)
+    }
+
+    func send(fill chunk: CoverFillChunk) async throws {
+        try await link.sendWithoutReply(
+            CoverCommands.transferChunk(sequence: chunk.index, of: chunk.chunkCount, payload: chunk.payload)
+        )
+    }
+
+    func send(checkpoint chunk: CoverCheckpointChunk, timeout: Duration) async throws -> Payload {
+        try await link.send(
+            CoverCommands.transferChunk(sequence: chunk.index, of: chunk.chunkCount, payload: chunk.payload),
+            await: A2687.Opcode.coverTransferChunk, timeout: timeout
+        )
+    }
+
+    func readCoverPictureID() async throws -> UInt16? {
+        let payload = try await link.send(CommandEncoder.readAll(), await: A2687.Opcode.realtimeReport)
+        return Self.coverPictureID(in: payload)
+    }
+
+    /// `E1` carries the screensaver state; bytes 2–3 are the picture id shown.
+    static func coverPictureID(in payload: Payload) -> UInt16? {
+        guard let raw = payload.typed(0xE1)?.payload, raw.count >= 4 else { return nil }
+        return UInt16(raw[2]) | UInt16(raw[3]) << 8
     }
 }
 

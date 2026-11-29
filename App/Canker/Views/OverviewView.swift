@@ -34,7 +34,7 @@ struct OverviewView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle(store.isDemo ? String(localized: "Demo Charger") : (store.savedChargerName ?? "Anker Prime 160W"))
+            .navigationTitle(store.isDemo ? String(localized: "Demo Charger") : (store.selectedCharger?.displayName ?? "Anker Prime 160W"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -54,11 +54,12 @@ struct OverviewView: View {
 /// The 3D charger with the glass port switches floating over its base.
 private struct ChargerStage: View {
     @Environment(ChargerStore.self) private var store
+    @Environment(CoverLibrary.self) private var library
     @Binding var failure: CommandFailure?
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            ChargerModelView(telemetry: store.telemetry)
+            ChargerModelView(telemetry: store.telemetry, screen: modelScreen)
                 .frame(height: 330)
                 .opacity(store.telemetry == nil ? 0.55 : 1)
                 .animation(.smooth, value: store.telemetry == nil)
@@ -69,6 +70,13 @@ private struct ChargerStage: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    private var modelScreen: ModelScreenContent {
+        guard let id = library.modelArtworkID,
+              let artwork = library.artworks.first(where: { $0.id == id }),
+              let image = library.rendered(artwork) else { return .live }
+        return .picture(image)
     }
 }
 
@@ -196,6 +204,7 @@ private struct PortRow: View {
     @Environment(ChargerStore.self) private var store
     let port: A2687Port
     @Binding var failure: CommandFailure?
+    @State private var customTimer = false
 
     private static let timerChoices: [UInt32] = [15 * 60, 30 * 60, 3600, 2 * 3600, 4 * 3600, 8 * 3600]
 
@@ -224,6 +233,9 @@ private struct PortRow: View {
                             .monospacedDigit()
                     } else if let cable = reading?.cable?.title {
                         Text(cable)
+                    }
+                    if let device = reading?.connectedDevice, !device.isNoIdentity, !device.isUnidentified {
+                        Text(verbatim: USBVendors.describe(device))
                     }
                 }
                 .font(.caption)
@@ -283,6 +295,7 @@ private struct PortRow: View {
                         store.run(.portTimer(port, seconds: seconds), failure: $failure)
                     }
                 }
+                Button("Custom…", systemImage: "slider.horizontal.3") { customTimer = true }
             }
             if running != nil {
                 Button("Cancel Timer", systemImage: "xmark", role: .destructive) {
@@ -298,6 +311,12 @@ private struct PortRow: View {
         }
         .accessibilityLabel("Auto-Off Timer")
         .disabled(!store.phase.isReady || !(reading?.isOn ?? false))
+        .sheet(isPresented: $customTimer) {
+            CustomTimerSheet(port: port) { seconds in
+                store.run(.portTimer(port, seconds: seconds), failure: $failure)
+            }
+            .presentationDetents([.medium])
+        }
     }
 }
 
@@ -388,7 +407,7 @@ private struct ConnectPrompt: View {
                 case .bluetoothUnavailable(.unauthorized):
                     Text("Allow Bluetooth for Canker in Settings to talk to your charger.")
                 default:
-                    if store.savedChargerID == nil {
+                    if store.selectedChargerID == nil {
                         Text("Monitor and control your Anker Prime 160W charger over Bluetooth.")
                     } else {
                         Text("Waiting for your charger to come into range…")
@@ -401,7 +420,7 @@ private struct ConnectPrompt: View {
 
             if !store.isDemo {
                 VStack(spacing: 12) {
-                    if store.savedChargerID == nil || !store.phase.isBusy {
+                    if store.selectedChargerID == nil || !store.phase.isBusy {
                         Button {
                             showingPicker = true
                         } label: {
@@ -441,8 +460,23 @@ struct ConnectionStatusMenu: View {
             if store.isDemo {
                 Button("Leave Demo", systemImage: "xmark.circle") { store.exitDemo() }
             } else {
+                if store.savedChargers.count > 1 {
+                    Section("My Chargers") {
+                        ForEach(store.savedChargers) { charger in
+                            Button {
+                                store.switchTo(charger)
+                            } label: {
+                                if charger.id == store.selectedChargerID {
+                                    Label(charger.displayName, systemImage: "checkmark")
+                                } else {
+                                    Text(verbatim: charger.displayName)
+                                }
+                            }
+                        }
+                    }
+                }
                 Button("Find Charger", systemImage: "magnifyingglass") { showingPicker = true }
-                if store.savedChargerID != nil {
+                if store.selectedChargerID != nil {
                     Button("Reconnect", systemImage: "arrow.clockwise") { store.reconnect() }
                     Button("Disconnect", systemImage: "bolt.horizontal.circle", role: .destructive) { store.disconnect() }
                 }
@@ -454,4 +488,51 @@ struct ConnectionStatusMenu: View {
                 .accessibilityLabel(store.phase.title)
         }
     }
+}
+
+/// Any countdown from 1 minute to 23 h 55 min — the firmware's range.
+private struct CustomTimerSheet: View {
+    let port: A2687Port
+    let apply: (UInt32) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var hours = 1
+    @State private var minutes = 0
+
+    static let maximumMinutes = 1435
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                HStack(spacing: 0) {
+                    Picker("Hours", selection: $hours) {
+                        ForEach(0..<24) { Text("\($0) h").tag($0) }
+                    }
+                    Picker("Minutes", selection: $minutes) {
+                        ForEach(0..<60) { Text("\($0) min").tag($0) }
+                    }
+                }
+                .pickerStyle(.wheel)
+                Text("1 minute to 23 h 55 min.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .padding()
+            .navigationTitle(Text("Turn Off \(port.label) After"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Start", systemImage: "checkmark") {
+                        apply(UInt32(total) * 60)
+                        dismiss()
+                    }
+                    .disabled(total < 1 || total > Self.maximumMinutes)
+                }
+            }
+        }
+    }
+
+    private var total: Int { hours * 60 + minutes }
 }

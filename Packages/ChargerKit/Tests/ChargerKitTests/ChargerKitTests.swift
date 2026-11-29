@@ -3,69 +3,6 @@ import Foundation
 import Testing
 @testable import ChargerKit
 
-private func telemetry(at date: Date, watts: [Double], on: [Bool] = [true, true, true]) -> ChargerTelemetry {
-    ChargerTelemetry(
-        ports: A2687.Port.allCases.map { port in
-            PortTelemetry(
-                port: port, statusCode: on[port.rawValue] ? 1 : 0,
-                voltage: 20, current: watts[port.rawValue] / 20, power: watts[port.rawValue]
-            )
-        },
-        receivedAt: date, sourceOpcode: A2687.Opcode.realtimeReport
-    )
-}
-
-@Suite struct EnergyLedgerTests {
-    @Test func integratesPowerOverTime() {
-        var ledger = EnergyLedger()
-        let start = Date(timeIntervalSince1970: 1_800_000_000)
-        for second in 0...10 {
-            ledger.record(telemetry(at: start.addingTimeInterval(Double(second)), watts: [36, 18, 0]))
-        }
-        let today = ledger.today(start)
-        #expect(abs(today.wattHours[0] - 0.1) < 1e-9)
-        #expect(abs(today.wattHours[1] - 0.05) < 1e-9)
-        #expect(today.wattHours[2] == 0)
-    }
-
-    @Test func ignoresGapsAndPortsThatAreOff() {
-        var ledger = EnergyLedger()
-        let start = Date(timeIntervalSince1970: 1_800_000_000)
-        ledger.record(telemetry(at: start, watts: [100, 100, 100], on: [true, false, true]))
-        ledger.record(telemetry(at: start.addingTimeInterval(36), watts: [100, 100, 100], on: [true, false, true]))
-        #expect(ledger.lifetimeWattHours == 0, "a 36 s gap is an outage, not draw")
-        ledger.record(telemetry(at: start.addingTimeInterval(54), watts: [100, 100, 100], on: [true, false, true]))
-        let day = ledger.today(start.addingTimeInterval(54))
-        #expect(abs(day.wattHours[0] - 0.5) < 1e-9, "18 s at 100 W")
-        #expect(day.wattHours[1] == 0)
-    }
-
-    @Test func breakRunStartsAFreshIntegration() {
-        var ledger = EnergyLedger()
-        let start = Date(timeIntervalSince1970: 1_800_000_000)
-        ledger.record(telemetry(at: start, watts: [60, 0, 0]))
-        ledger.breakRun()
-        ledger.record(telemetry(at: start.addingTimeInterval(10), watts: [60, 0, 0]))
-        #expect(ledger.lifetimeWattHours == 0)
-    }
-
-    @Test func recentDaysFillsEmptyDays() {
-        let ledger = EnergyLedger()
-        let days = ledger.recentDays(7)
-        #expect(days.count == 7)
-        #expect(days.allSatisfy { $0.total == 0 })
-    }
-
-    @Test func roundTripsThroughJSON() throws {
-        var ledger = EnergyLedger()
-        let start = Date(timeIntervalSince1970: 1_800_000_000)
-        ledger.record(telemetry(at: start, watts: [10, 0, 0]))
-        ledger.record(telemetry(at: start.addingTimeInterval(20), watts: [10, 0, 0]))
-        let decoded = try JSONDecoder().decode(EnergyLedger.self, from: JSONEncoder().encode(ledger))
-        #expect(decoded.days == ledger.days)
-    }
-}
-
 @Suite struct AnkerAccountTests {
     @Test func validatesUserIDs() {
         #expect(AnkerAccount.isValidUserID(String(repeating: "a1", count: 20)))
@@ -112,7 +49,7 @@ private func telemetry(at date: Date, watts: [Double], on: [Bool] = [true, true,
 @Suite @MainActor struct StoreTests {
     private func makeStore() -> ChargerStore {
         let defaults = UserDefaults(suiteName: "canker.tests.\(UUID().uuidString)")!
-        return ChargerStore(defaults: defaults, ledgerURL: nil)
+        return ChargerStore(defaults: defaults, energyURL: nil)
     }
 
     @Test func demoModeStreamsTelemetryAndHonoursCommands() async throws {
@@ -155,5 +92,74 @@ private func telemetry(at date: Date, watts: [Double], on: [Bool] = [true, true,
         store.ownerUserID = "  " + String(repeating: "AB", count: 20) + " "
         #expect(store.ownerUserID == String(repeating: "ab", count: 20))
         #expect(store.hasValidAccount)
+    }
+}
+
+@Suite @MainActor struct SavedChargerTests {
+    private func makeStore() -> ChargerStore {
+        ChargerStore(defaults: UserDefaults(suiteName: "canker.tests.\(UUID().uuidString)")!, energyURL: nil)
+    }
+
+    @Test func connectingRemembersAndSelectsTheCharger() {
+        let store = makeStore()
+        let charger = DiscoveredCharger(id: UUID(), name: "ASHDJW-1", rssi: -50, isLikelyCharger: true)
+        store.connect(to: charger)
+        #expect(store.savedChargers.map(\.id) == [charger.id])
+        #expect(store.selectedChargerID == charger.id)
+        #expect(store.hasCompletedSetup)
+    }
+
+    @Test func renameAndForget() {
+        let store = makeStore()
+        let first = DiscoveredCharger(id: UUID(), name: "A", rssi: -50, isLikelyCharger: true)
+        let second = DiscoveredCharger(id: UUID(), name: "B", rssi: -50, isLikelyCharger: true)
+        store.connect(to: first)
+        store.connect(to: second)
+        let saved = store.savedChargers.first { $0.id == first.id }!
+        store.rename(saved, to: "  Desk charger with a very long name indeed  ")
+        #expect(store.savedChargers.first { $0.id == first.id }?.nickname == "Desk charger with a very")
+        store.forget(store.selectedCharger!)
+        #expect(store.savedChargers.map(\.id) == [first.id])
+        #expect(store.selectedChargerID == first.id)
+    }
+
+    @Test func migratesTheLegacySingleCharger() {
+        let defaults = UserDefaults(suiteName: "canker.tests.\(UUID().uuidString)")!
+        let id = UUID()
+        defaults.set(id.uuidString, forKey: "savedChargerID")
+        defaults.set("Old", forKey: "savedChargerName")
+        let store = ChargerStore(defaults: defaults, energyURL: nil)
+        #expect(store.savedChargers == [SavedCharger(id: id, advertisedName: "Old")])
+        #expect(store.selectedChargerID == id)
+    }
+
+    @Test func coverPictureIDsAvoidTheShownOne() {
+        let jpeg: [UInt8] = [0xFF, 0xD8, 1, 2, 3]
+        let id = ChargerStore.mintCoverPictureID(jpeg: jpeg, avoiding: nil)
+        #expect(id & 0xFFFF_0000 == 0x0001_0000)
+        let avoided = ChargerStore.mintCoverPictureID(jpeg: jpeg, avoiding: UInt16(truncatingIfNeeded: id))
+        #expect(avoided != id)
+    }
+
+    @Test func demoPushesACover() async throws {
+        let store = makeStore()
+        store.enterDemo()
+        for _ in 0..<40 where !store.phase.isReady { try await Task.sleep(for: .milliseconds(50)) }
+        store.pushCover(jpeg: [UInt8](repeating: 7, count: 2000))
+        for _ in 0..<100 where store.coverPushIsRunning { try await Task.sleep(for: .milliseconds(50)) }
+        guard case .finished(let outcome) = store.coverPush else {
+            Issue.record("push did not finish: \(store.coverPush)")
+            return
+        }
+        #expect(outcome.byteCount == 2000)
+    }
+
+    @Test func diagnosticsRedactIdentifiers() async throws {
+        let store = makeStore()
+        store.enterDemo()
+        for _ in 0..<40 where store.deviceInfo == nil { try await Task.sleep(for: .milliseconds(50)) }
+        let report = store.diagnosticsReport(appVersion: "1", system: "test")
+        #expect(report.contains("firmware: v0.0.5.2"))
+        #expect(!report.contains("DEMO0000A2687"))
     }
 }

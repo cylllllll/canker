@@ -97,6 +97,48 @@ public final class SimulatedChargerLink: ChargerLink {
         emitTelemetry()
     }
 
+    // MARK: Screensaver covers
+
+    private var coverCancelled = false
+    private var shownCover: UInt16 = 0
+
+    public func pushCover(
+        jpeg: [UInt8], reference: CoverImageReference,
+        onProgress: @escaping @Sendable (CoverTransferProgress) -> Void
+    ) async throws -> CoverTransferOutcome {
+        let plan = try CoverTransferSchedule(jpeg: jpeg)
+        coverCancelled = false
+        let count = plan.chunkCount
+        onProgress(CoverTransferProgress(stage: .selecting, chunksSent: 0, chunkCount: count))
+        try await Task.sleep(for: .milliseconds(300))
+        onProgress(CoverTransferProgress(stage: .starting, chunksSent: 0, chunkCount: count))
+        for index in 1...count {
+            if coverCancelled { throw CoverTransferError.cancelled(chunksSent: index - 1, chunkCount: count) }
+            try await Task.sleep(for: .milliseconds(25))
+            onProgress(CoverTransferProgress(stage: .sending, chunksSent: index, chunkCount: count))
+        }
+        onProgress(CoverTransferProgress(stage: .verifying, chunksSent: count, chunkCount: count))
+        try await Task.sleep(for: .milliseconds(400))
+        let before = shownCover
+        shownCover = reference.reportedID
+        onProgress(CoverTransferProgress(stage: .finished, chunksSent: count, chunkCount: count))
+        return CoverTransferOutcome(
+            pictureID: reference.pictureID, byteCount: jpeg.count, chunkCount: count,
+            selectStatus: 0x11, indexedCheckpoints: plan.checkpointCount, checkpointCount: plan.checkpointCount,
+            reportedPictureID: shownCover, verification: .witnessed(before: before)
+        )
+    }
+
+    public func cancelCoverPush() { coverCancelled = true }
+
+    public func selectCover(_ reference: CoverImageReference) async throws -> UInt16? {
+        try await Task.sleep(for: .milliseconds(200))
+        shownCover = reference.reportedID
+        return shownCover
+    }
+
+    public func readCoverPictureID() async throws -> UInt16? { shownCover }
+
     private func emitTelemetry() {
         let now = Date()
         let t = now.timeIntervalSince1970 / 7 + phaseOffset

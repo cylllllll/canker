@@ -16,7 +16,7 @@
   <img src="docs/screenshots/overview.png" width="200" alt="Overview" />
   <img src="docs/screenshots/charging.png" width="200" alt="Charging modes" />
   <img src="docs/screenshots/display.png" width="200" alt="Display settings" />
-  <img src="docs/screenshots/energy.png" width="200" alt="Energy" />
+  <img src="docs/screenshots/welcome.png" width="200" alt="First-run setup" />
 </p>
 <p align="center">
   <img src="docs/screenshots/ipad.png" width="820" alt="Overview on iPad" />
@@ -53,21 +53,28 @@ rewritten in native SwiftUI using the **Liquid Glass** design language, with one
 | Area | What you get |
 |---|---|
 | **Live overview** | Total output against the 160 W budget; per-port power, voltage, current, cable rating (60 W / 100 W / 240 W EPR) and fast-charge protocol (Apple PD, Samsung, Huawei SCP, Xiaomi…); a stacked five-minute power chart |
-| **Port control** | Switch C1 / C2 / C3 on and off; auto-off timers from 15 minutes to 8 hours with a live countdown |
+| **Port control** | Switch C1 / C2 / C3 on and off (floating glass switches; turning off a charging port asks first); auto-off timers from presets or any 1 min – 23 h 55 min, with a live countdown; the USB vendor and ID of the plugged-in device |
 | **Charging modes** | AI; Standard (C1 max power first / dual laptop); Custom (each port off or 15–140 W, 160 W total, optional return to AI mode) |
 | **Display** | Brightness (25–100%), auto-lock (30 s to 12 h), language (EN / ZH / JA / DE), auto-rotate and manual orientation |
-| **Energy** | Per-day, per-port energy; 7 / 30-day charts; today, period and lifetime totals; electricity cost; CSV export |
+| **Energy** | Charker's energy ledger: session / today / week / month / all; energy, average and peak trends by hour, day or month; share by port; load profile; every connection session; end the current session by hand; cost estimates; clear by range; CSV and JSON export |
+| **Custom screensavers** | Import up to four pictures, crop, zoom and vignette them; show one on the 3D model; push it to the charger's own screen (with an irreversibility acknowledgement and progress), and re-select a pushed cover |
+| **Multiple chargers** | Save several chargers; rename, switch and forget them; entries merge by serial number |
 | **Anker account** | Email + password, or mainland-China phone + SMS code, used only to look up the account ID the charger is bound to; or paste the ID |
 | **Background & reconnect** | Bluetooth background mode and state restoration; automatic reconnect with backoff; remembers your charger |
 | **Demo charger** | A built-in simulated charger to try every screen and control; demo data never enters your history |
-| **Diagnostics** | A shareable connection log for bug reports |
+| **Diagnostics** | Connection log, plus an exportable report (handshake, readings, firmware; serial, Bluetooth address and account redacted) |
+| **First-run setup** | Welcome → Anker account → find charger, or jump straight into the demo |
 | **Languages** | English and Simplified Chinese (String Catalog) |
+
+Charker features that don't fit iOS are not ported: the Mac menu-bar readout, in-app updates and Apple Home (Matter). The 250W (A2345) is not supported yet.
 
 ## Design
 
-The home screen is built around an **original 3D model of the charger**, made procedurally in RealityKit. Its top
-screen shows the live total and per-port readings, delivering ports light up yellow, and you can drag to turn it.
-No Anker renders or model files are used — those are Anker's copyrighted assets.
+The home screen is built around **Anker's official A2687 3D model**, the same asset Charker uses, converted to USDZ
+and rendered with RealityKit. The screen decal is replaced with live readings (or your screensaver), delivering ports
+light up yellow, and attached ports show a plugged-in cable. Drag to orbit, pinch to zoom, double-tap to reset.
+The model and its textures belong to Anker and are not covered by the MIT license; see
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 The interface follows Liquid Glass layering instead of turning everything into glass:
 
@@ -188,7 +195,8 @@ App/
     Support/                   Localized labels, error text, command runner
     Localizable.xcstrings      English / Simplified Chinese
     InfoPlist.xcstrings        Localized permission strings
-    Model3D/ChargerModel.swift Procedural 3D charger with a live screen
+    Model3D/ChargerModel.swift Loads and drives the official model: materials, live screen, cables
+    Model3D/Assets/            A2687.usdz, A2687.hdr, decals (Anker assets, not MIT)
     AppIcon.icon               Layered Liquid Glass app icon
 Packages/ChargerKit/
   Sources/A2687Protocol/       Frames, TLV, crypto, handshake, telemetry (from Charker)
@@ -196,9 +204,12 @@ Packages/ChargerKit/
     BLEChargerLink.swift       CoreBluetooth link, handshake, polling, reconnect, restoration
     SimulatedChargerLink.swift Demo charger
     ChargerStore.swift         Observable state and preferences
-    EnergyLedger.swift         Energy integration and persistence
+    EnergyHistory.swift        Energy ledger: sessions, hour/day/month buckets, export (from Charker)
+    CoverTransferSession.swift Screensaver push state machine (from Charker)
+    SavedCharger.swift         Saved chargers
     AnkerAccountClient.swift   Account-ID lookup
   Tests/                       Protocol tests (XCTest) and ChargerKit tests (Swift Testing)
+Scripts/glb2usdz/              Converts Charker's Draco GLB into the bundled USDZ
 docs/screenshots/              README screenshots
 ```
 
@@ -208,8 +219,7 @@ docs/screenshots/              README screenshots
 - [ ] Widgets and Control Center controls (total power, port switches)
 - [ ] Live Activity / Dynamic Island for charging power
 - [ ] App Intents and Shortcuts
-- [ ] Screensaver cover upload (the protocol is already in `CoverCommands.swift`)
-- [ ] Hourly energy breakdown
+- [ ] Verify screensaver pushes on hardware
 - [ ] Anker Prime Charger 250W (A2345, via the Anker cloud)
 
 ## Contributing

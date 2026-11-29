@@ -16,7 +16,7 @@
   <img src="docs/screenshots/overview.png" width="200" alt="总览" />
   <img src="docs/screenshots/charging.png" width="200" alt="充电模式" />
   <img src="docs/screenshots/display.png" width="200" alt="屏幕设置" />
-  <img src="docs/screenshots/energy.png" width="200" alt="能耗" />
+  <img src="docs/screenshots/welcome.png" width="200" alt="首次设置" />
 </p>
 <p align="center">
   <img src="docs/screenshots/ipad.png" width="820" alt="iPad 上的总览" />
@@ -52,20 +52,26 @@ Canker 是 **Anker Prime 160W（A2687）** 的非官方开源 iOS / iPadOS 应�
 | 模块 | 内容 |
 |---|---|
 | **实时总览** | 总功率与 160 W 占用率；每个端口的功率、电压、电流、线材规格（60 W / 100 W / 240 W EPR）、快充协议（Apple PD、三星、华为 SCP、小米等）；最近 5 分钟的堆叠功率曲线 |
-| **端口控制** | 单独开关 C1 / C2 / C3；定时关闭（15 分钟至 8 小时）并实时倒计时；可随时取消 |
+| **端口控制** | 单独开关 C1 / C2 / C3（浮动玻璃开关，关闭充电中的端口前会确认）；定时关闭：常用档位或自定义 1 分钟至 23 小时 55 分钟，实时倒计时，可随时取消；显示所连设备的 USB 厂商与 ID |
 | **充电模式** | AI 模式；标准模式（C1 口最高功率优先 / 双笔记本）；自定义模式（每口关闭或 15–140 W，总计不超过 160 W，可选「自动回到 AI 模式」） |
 | **屏幕设置** | 亮度（25–100%）、自动锁屏（30 秒至 12 小时）、显示语言（英 / 简中 / 日 / 德）、自动旋转与手动方向 |
-| **能耗统计** | 按日、按端口累计用电量；7 / 30 天柱状图；今日、区间、累计汇总；按电价换算费用；导出 CSV |
+| **能耗统计** | 移植 Charker 的能耗账本：本次 / 今天 / 本周 / 本月 / 全部；能量、平均、峰值趋势图（按小时 / 日 / 月）；端口构成；负载分布；每段连接旅程；可手动结束本次统计；按电价估算费用；按范围清空；导出 CSV / JSON |
+| **自定义屏保** | 导入最多 4 张图片，拖动裁剪、缩放、暗角；可显示在 3D 模型屏幕上；推送到充电器实体屏幕（带不可撤回确认与进度），并可重新指定已推送的封面 |
+| **多台充电器** | 保存多台充电器，重命名、切换、忘记；序列号相同的设备自动合并 |
 | **Anker 账号** | 邮箱 + 密码，或中国大陆手机号 + 短信验证码登录，仅用于获取充电器绑定的账号 ID；也可手动填写 |
 | **后台与重连** | 蓝牙后台模式与状态恢复；断线后指数退避自动重连；记住上次连接的充电器 |
 | **演示模式** | 内置模拟充电器，没有设备也能体验全部界面和控制；演示数据不会进入能耗记录 |
-| **诊断** | 连接日志，可一键分享，便于反馈问题 |
+| **诊断** | 连接日志；导出诊断报告（连接阶段、读数、固件信息，序列号 / 蓝牙地址 / 账号已脱敏） |
+| **首次设置** | 欢迎页 → 登录 Anker 账号 → 查找充电器，也可直接进入演示 |
 | **多语言** | English / 简体中文（String Catalog） |
+
+Charker 中不适用于 iOS 的功能没有移植：Mac 菜单栏读数、应用内自动更新、Apple 家庭（Matter）。250W（A2345）暂不支持。
 
 ## 设计
 
-首页是一台**原创的 3D 充电器模型**（RealityKit 程序化建模）：顶部屏幕实时显示总功率与各端口读数，正在输出的端口会亮起黄色。可以拖动旋转。
-没有使用 Anker 的产品渲染图或模型文件——那些是 Anker 的版权素材。
+首页是 **Anker 官方的 A2687 3D 模型**，与 Charker 使用的是同一份素材（转换为 USDZ，由 RealityKit 渲染）：
+屏幕贴花替换为实时读数（或你选的屏保），正在输出的端口亮起黄色，插着线的端口会显示插头和线缆。
+拖动旋转，双指缩放，双击复位。模型及其贴图版权归 Anker 所有，不在 MIT 许可范围内，见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
 界面按 Liquid Glass 的层级来组织，而不是把所有东西都做成玻璃：
 
@@ -182,7 +188,8 @@ App/
     Support/                   本地化标签、错误提示、命令执行
     Localizable.xcstrings      英文 / 简体中文
     InfoPlist.xcstrings        权限说明本地化
-    Model3D/ChargerModel.swift 程序化 3D 充电器模型与实时屏幕
+    Model3D/ChargerModel.swift 官方模型的加载、材质、实时屏幕、线缆
+    Model3D/Assets/            A2687.usdz、A2687.hdr、贴花（Anker 素材，非 MIT）
     AppIcon.icon               分层 Liquid Glass 应用图标
 Packages/ChargerKit/
   Sources/A2687Protocol/       帧、TLV、加解密、握手状态机、遥测解码（来自 Charker）
@@ -190,9 +197,12 @@ Packages/ChargerKit/
     BLEChargerLink.swift       CoreBluetooth 链路、握手驱动、轮询、重连、状态恢复
     SimulatedChargerLink.swift 演示充电器
     ChargerStore.swift         界面绑定的状态与偏好设置
-    EnergyLedger.swift         能耗积分与持久化
+    EnergyHistory.swift        能耗账本：会话、小时 / 日 / 月汇总、导出（来自 Charker）
+    CoverTransferSession.swift 屏保推送状态机（来自 Charker）
+    SavedCharger.swift         已保存的充电器
     AnkerAccountClient.swift   获取账号 ID 的登录客户端
   Tests/                       协议测试（XCTest）与 ChargerKit 测试（Swift Testing）
+Scripts/glb2usdz/              把 Charker 的 Draco GLB 转成 USDZ 的工具
 docs/screenshots/              README 截图
 ```
 
@@ -202,8 +212,7 @@ docs/screenshots/              README 截图
 - [ ] 小组件与控制中心控件（总功率、端口开关）
 - [ ] 实时活动 / 灵动岛显示充电功率
 - [ ] App Intents 与快捷指令
-- [ ] 屏保封面上传（协议层已在 `CoverCommands.swift` 中实现）
-- [ ] 能耗按小时细分
+- [ ] 屏保推送的真机验证
 - [ ] Anker Prime Charger 250W（A2345，经 Anker 云端）
 
 ## 贡献

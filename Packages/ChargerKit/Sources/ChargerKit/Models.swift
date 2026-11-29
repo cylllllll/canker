@@ -115,6 +115,19 @@ public protocol ChargerLink: AnyObject {
     func connect(to id: UUID)
     func disconnect()
     func perform(_ command: ChargerCommand) async throws
+
+    /// Pushes a 240×240 JPEG to the charger's screen as a custom screensaver.
+    /// Pixels that land cannot be deleted again; callers must have the user's
+    /// acknowledgement before calling this.
+    func pushCover(
+        jpeg: [UInt8], reference: CoverImageReference,
+        onProgress: @escaping @Sendable (CoverTransferProgress) -> Void
+    ) async throws -> CoverTransferOutcome
+    func cancelCoverPush()
+    /// Re-selects a cover the charger already holds.
+    func selectCover(_ reference: CoverImageReference) async throws -> UInt16?
+    /// The picture id the charger reports it is showing, if any.
+    func readCoverPictureID() async throws -> UInt16?
 }
 
 /// One point on the live power chart.

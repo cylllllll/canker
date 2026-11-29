@@ -1,39 +1,45 @@
 import ChargerKit
+import CoreTransferable
+import UniformTypeIdentifiers
 import SwiftUI
 
 struct SettingsView: View {
     @Environment(ChargerStore.self) private var store
     @State private var signingIn = false
-    @State private var confirmingForget = false
+    @State private var renaming: SavedCharger?
+    @State private var forgetting: SavedCharger?
+    @State private var nicknameDraft = ""
     @State private var revealSerial = false
 
     var body: some View {
         @Bindable var store = store
         NavigationStack {
             Form {
-                Section("Charger") {
-                    if let name = store.savedChargerName ?? store.savedChargerID.map({ _ in "Anker Prime 160W" }) {
-                        LabeledContent("Saved Charger", value: name)
-                        LabeledContent("Status") {
-                            Label(store.phase.title, systemImage: store.phase.symbol)
-                                .foregroundStyle(store.phase.tint)
-                        }
-                        Button("Reconnect", systemImage: "arrow.clockwise") { store.reconnect() }
-                            .disabled(store.isDemo)
-                        Button("Forget This Charger", systemImage: "trash", role: .destructive) {
-                            confirmingForget = true
-                        }
-                        .confirmationDialog("Forget this charger?", isPresented: $confirmingForget, titleVisibility: .visible) {
-                            Button("Forget", role: .destructive) { store.forgetCharger() }
-                        } message: {
-                            Text("Canker will stop reconnecting to it. Your energy history is kept.")
-                        }
+                Section {
+                    ForEach(store.savedChargers) { charger in
+                        ChargerRow(charger: charger, renaming: $renaming, forgetting: $forgetting)
                     }
                     NavigationLink {
                         DevicePickerView()
                     } label: {
-                        Label("Find Chargers", systemImage: "magnifyingglass")
+                        Label(store.savedChargers.isEmpty ? "Find Charger" : "Add Charger", systemImage: "plus")
                     }
+                } header: {
+                    Text("My Chargers")
+                } footer: {
+                    if store.savedChargers.count > 1 {
+                        Text("Tap a charger to switch to it. Swipe to rename or forget.")
+                    }
+                }
+
+                Section {
+                    NavigationLink {
+                        ScreensaverListView()
+                    } label: {
+                        Label("Screensavers", systemImage: "photo.on.rectangle")
+                    }
+                } footer: {
+                    Text("Show your own pictures on the 3D model and push them to the charger’s screen.")
                 }
 
                 Section {
@@ -92,12 +98,25 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("Diagnostics") {
+                Section {
                     NavigationLink {
                         ConnectionLogView()
                     } label: {
                         Label("Connection Log", systemImage: "list.bullet.rectangle")
                     }
+                    ShareLink(
+                        item: DiagnosticsReport(text: store.diagnosticsReport(
+                            appVersion: Bundle.main.versionString,
+                            system: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"
+                        )),
+                        preview: SharePreview("Canker Diagnostics.txt", image: Image(systemName: "stethoscope"))
+                    ) {
+                        Label("Export Diagnostics", systemImage: "stethoscope")
+                    }
+                } header: {
+                    Text("Diagnostics")
+                } footer: {
+                    Text("The report includes connection steps, readings and firmware details. Serial number, Bluetooth address and account ID are redacted.")
                 }
 
                 Section {
@@ -114,6 +133,26 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .sheet(isPresented: $signingIn) {
                 AccountSignInView()
+            }
+            .alert("Rename Charger", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                TextField("Name", text: $nicknameDraft)
+                Button("Save") {
+                    if let renaming { store.rename(renaming, to: nicknameDraft) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Give this charger a name, such as Desk or Bedroom.")
+            }
+            .onChange(of: renaming) { _, charger in nicknameDraft = charger?.nickname ?? "" }
+            .confirmationDialog(
+                "Forget this charger?",
+                isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }),
+                titleVisibility: .visible,
+                presenting: forgetting
+            ) { charger in
+                Button("Forget", role: .destructive) { store.forget(charger) }
+            } message: { _ in
+                Text("Canker will stop reconnecting to it. Your energy history is kept.")
             }
         }
     }
@@ -147,6 +186,69 @@ struct SettingsView: View {
     }
 }
 
+/// One saved charger: shows which is selected and its live status.
+private struct ChargerRow: View {
+    @Environment(ChargerStore.self) private var store
+    let charger: SavedCharger
+    @Binding var renaming: SavedCharger?
+    @Binding var forgetting: SavedCharger?
+
+    var body: some View {
+        let selected = store.selectedChargerID == charger.id && !store.isDemo
+        Button {
+            if !selected { store.switchTo(charger) }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "bolt.batteryblock.fill")
+                    .font(.title3)
+                    .foregroundStyle(selected && store.phase.isReady ? Color.chargeText : .secondary)
+                    .frame(width: 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: charger.displayName)
+                        .foregroundStyle(Color.primary)
+                    Group {
+                        if selected {
+                            Text(store.phase.title)
+                        } else if let last = charger.lastConnectedAt {
+                            Text("Last connected \(last, format: .relative(presentation: .named))")
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Color.chargeText)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .swipeActions {
+            Button("Forget", systemImage: "trash", role: .destructive) { forgetting = charger }
+            Button("Rename", systemImage: "pencil") { renaming = charger }
+                .tint(.gray)
+        }
+        .contextMenu {
+            Button("Rename", systemImage: "pencil") { renaming = charger }
+            if selected {
+                Button("Reconnect", systemImage: "arrow.clockwise") { store.reconnect() }
+            }
+            Button("Forget", systemImage: "trash", role: .destructive) { forgetting = charger }
+        }
+    }
+}
+
+/// The diagnostics report as a text file for the share sheet.
+struct DiagnosticsReport: Transferable {
+    let text: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .plainText) { Data($0.text.utf8) }
+            .suggestedFileName("Canker Diagnostics.txt")
+    }
+}
+
 extension Bundle {
     var versionString: String {
         let version = infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
@@ -157,8 +259,23 @@ extension Bundle {
 
 /// Lists nearby chargers and connects to the chosen one.
 struct DevicePickerView: View {
-    @Environment(ChargerStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        DevicePickerList(onConnect: { dismiss() })
+            .navigationTitle("Find Charger")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done", systemImage: "xmark") { dismiss() }
+                }
+            }
+    }
+}
+
+struct DevicePickerList: View {
+    @Environment(ChargerStore.self) private var store
+    var onConnect: () -> Void
     @State private var showOthers = false
 
     var body: some View {
@@ -192,19 +309,13 @@ struct DevicePickerView: View {
 
             Section {
                 Button("Use the Demo Charger", systemImage: "play.circle") {
+                    store.hasCompletedSetup = true
                     store.enterDemo()
-                    dismiss()
+                    onConnect()
                 }
             }
         }
         .listStyle(.sidebar)
-        .navigationTitle("Find Charger")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Done", systemImage: "xmark") { dismiss() }
-            }
-        }
         .onAppear {
             if store.isDemo { store.exitDemo() }
             store.startScanning()
@@ -215,17 +326,17 @@ struct DevicePickerView: View {
     private func row(_ charger: DiscoveredCharger) -> some View {
         Button {
             store.connect(to: charger)
-            dismiss()
+            onConnect()
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: charger.isLikelyCharger ? "bolt.batteryblock.fill" : "dot.radiowaves.left.and.right")
                     .font(.title2)
-                    .foregroundStyle(charger.isLikelyCharger ? .green : .secondary)
+                    .foregroundStyle(charger.isLikelyCharger ? Color.chargeText : .secondary)
                     .frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(charger.name ?? String(localized: "Unnamed Device"))
-                        .foregroundStyle(.primary)
-                    if charger.id == store.savedChargerID {
+                    Text(store.savedChargers.first { $0.id == charger.id }?.displayName ?? charger.name ?? String(localized: "Unnamed Device"))
+                        .foregroundStyle(Color.primary)
+                    if store.savedChargers.contains(where: { $0.id == charger.id }) {
                         Text("Saved")
                             .font(.caption)
                             .foregroundStyle(.secondary)

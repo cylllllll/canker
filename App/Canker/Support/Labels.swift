@@ -236,7 +236,29 @@ enum Format {
         return wattHours.formatted(.number.precision(.fractionLength(wattHours < 10 ? 2 : 1))) + " Wh"
     }
 
+    static func duration(_ seconds: TimeInterval) -> String {
+        let value = Int(max(0, seconds).rounded())
+        if value < 60 { return "\(value) s" }
+        return Duration.seconds(value).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
+    }
+
     static func duration(_ seconds: UInt32) -> String {
         Duration.seconds(Int(seconds)).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
+    }
+}
+
+/// Names for common USB vendor ids, so a port can say what is plugged in.
+enum USBVendors {
+    static let names: [UInt16: String] = [
+        0x05AC: "Apple", 0x04E8: "Samsung", 0x18D1: "Google", 0x12D1: "Huawei", 0x2717: "Xiaomi",
+        0x22D9: "OPPO", 0x2A70: "OnePlus", 0x2D95: "vivo", 0x17EF: "Lenovo", 0x413C: "Dell",
+        0x03F0: "HP", 0x045E: "Microsoft", 0x0B05: "ASUS", 0x1532: "Razer", 0x054C: "Sony",
+        0x057E: "Nintendo", 0x291A: "Anker", 0x0BDA: "Realtek", 0x8087: "Intel", 0x1D6B: "Linux",
+        0x046D: "Logitech", 0x0FCE: "Sony Ericsson", 0x1949: "Amazon", 0x2B0E: "Meizu", 0x2A45: "Meizu",
+    ]
+
+    static func describe(_ device: USBDeviceID) -> String {
+        if let name = names[device.vendorID] { return "\(name) · \(device.hexDescription)" }
+        return "USB \(device.hexDescription)"
     }
 }
