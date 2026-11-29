@@ -80,7 +80,7 @@ private struct ChargerStage: View {
     }
 }
 
-/// Floating Liquid Glass switches, one per port. Lit ports take the charge colour.
+/// Floating Liquid Glass switches, one per port, in the blue of the charger's ports when on.
 private struct PortSwitchBar: View {
     @Environment(ChargerStore.self) private var store
     @Binding var failure: CommandFailure?
@@ -119,24 +119,24 @@ private struct PortSwitchBar: View {
                 store.run(.portOutput(port, on: !isOn), failure: $failure)
             }
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 7) {
                 if busy {
                     ProgressView().controlSize(.small)
                 } else {
-                    Image(systemName: "power")
-                        .fontWeight(.bold)
+                    USBCPortIcon()
+                        .frame(width: 22)
                 }
                 Text(verbatim: port.label)
                     .fontWeight(.semibold)
             }
             .font(.subheadline)
-            .foregroundStyle(isOn ? Color.black : Color.primary)
+            .foregroundStyle(isOn ? Color.white : Color.secondary)
             .padding(.horizontal, 16)
-            .padding(.vertical, 11)
+            .padding(.vertical, 12)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
-        .glassEffect(isOn ? .regular.tint(.charge).interactive() : .regular.interactive(), in: .capsule)
+        .glassEffect(isOn ? .regular.tint(.port).interactive() : .regular.interactive(), in: .capsule)
         .glassEffectID(port, in: glass)
         .disabled(!store.phase.isReady || busy)
         .sensoryFeedback(.impact(weight: .medium), trigger: isOn)
@@ -192,7 +192,7 @@ private struct PortList: View {
             ForEach(A2687Port.allCases, id: \.self) { port in
                 PortRow(port: port, failure: $failure)
                 if port != .c3 {
-                    Divider().padding(.leading, 64)
+                    Divider().padding(.leading, 72)
                 }
             }
         }
@@ -215,14 +215,15 @@ private struct PortRow: View {
         let watts = isOn ? (reading?.power ?? 0) : 0
 
         HStack(spacing: 14) {
-            Text(verbatim: port.label)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(delivering ? Color.black : .secondary)
-                .frame(width: 36, height: 36)
-                .background {
-                    Circle()
-                        .fill(delivering ? Color.charge : Color(.tertiarySystemFill))
-                }
+            VStack(spacing: 3) {
+                USBCPortIcon()
+                    .frame(width: 22)
+                Text(verbatim: port.label)
+                    .font(.caption2.weight(.bold))
+            }
+            .foregroundStyle(isOn ? Color.port : .secondary)
+            .frame(width: 44, height: 44)
+            .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 12))
 
             VStack(alignment: .leading, spacing: 3) {
                 statusTitle(reading)

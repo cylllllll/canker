@@ -2,7 +2,7 @@ import ChargerKit
 import SwiftUI
 
 enum AppTab: String, Hashable {
-    case overview, charging, display, energy, settings
+    case overview, energy, settings
 
     /// `-tab energy` opens a specific tab, for screenshots.
     static var initial: AppTab {
@@ -20,12 +20,6 @@ struct RootView: View {
         TabView(selection: $tab) {
             Tab("Overview", systemImage: "bolt.fill", value: .overview) {
                 OverviewView()
-            }
-            Tab("Charging", systemImage: "gauge.with.dots.needle.67percent", value: .charging) {
-                ChargingModeView()
-            }
-            Tab("Display", systemImage: "sun.max", value: .display) {
-                DisplaySettingsView()
             }
             Tab("Energy", systemImage: "chart.bar.xaxis", value: .energy) {
                 EnergyView()

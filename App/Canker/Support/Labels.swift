@@ -10,6 +10,26 @@ extension Color {
     static let charge = Color.yellow
     /// Yellow for text and glyphs: amber in light mode so it stays legible on white.
     static let chargeText = Color.accentColor
+    /// The blue of the USB-C tongues on the real charger (from the official model).
+    static let port = Color(red: 0.27, green: 0.64, blue: 0.84)
+}
+
+/// A USB-C receptacle seen head-on: the rounded opening and its tongue.
+struct USBCPortIcon: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let line = max(1.2, size.height * 0.16)
+            ZStack {
+                Capsule()
+                    .strokeBorder(lineWidth: line)
+                Capsule()
+                    .frame(width: size.width * 0.58, height: max(1.5, size.height * 0.24))
+            }
+        }
+        .aspectRatio(2.6, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
 }
 
 extension A2687.Port {

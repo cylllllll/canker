@@ -14,8 +14,7 @@
 
 <p align="center">
   <img src="docs/screenshots/overview.png" width="200" alt="Overview" />
-  <img src="docs/screenshots/charging.png" width="200" alt="Charging modes" />
-  <img src="docs/screenshots/display.png" width="200" alt="Display settings" />
+  <img src="docs/screenshots/settings.png" width="200" alt="Settings" />
   <img src="docs/screenshots/welcome.png" width="200" alt="First-run setup" />
 </p>
 <p align="center">
@@ -82,10 +81,13 @@ The interface follows Liquid Glass layering instead of turning everything into g
 |---|---|
 | Background | The plain system background, no gradients |
 | Content | The 3D model, readings and charts, on solid surfaces |
-| Controls | Liquid Glass floating above the content: port switches (glass capsules in a `GlassEffectContainer`, tinted yellow when on), toolbar, tab bar, the `tabViewBottomAccessory` live-power bar, `.glass` / `.glassProminent` buttons |
+| Controls | Liquid Glass floating above the content: port switches (glass capsules with a USB-C icon in a `GlassEffectContainer`, tinted the blue of the charger's own ports when on), toolbar, tab bar, the `tabViewBottomAccessory` live-power bar, `.glass` / `.glassProminent` buttons |
 
-There is one accent colour: **yellow means charging**. Anything delivering power is yellow; everything else stays
-neutral. In light mode, text uses a deeper amber so it stays legible.
+There are three tabs: Overview, Energy and Settings. Charging mode, the charger's display and screensavers are
+settings, so they live in Settings.
+
+Colour is restrained: **yellow means charging**, so every reading that is delivering power is yellow; the C1 / C2 / C3
+ports use a USB-C icon in the blue of the charger's own ports; everything else stays neutral. In light mode, text uses a deeper amber so it stays legible.
 
 The app icon uses Icon Composer's layered format (`AppIcon.icon`): a glass gauge ring and a yellow glass bolt over
 graphite, rendered by the system for light, dark and tinted appearances.
@@ -160,7 +162,7 @@ swift test
 
 ```
 ┌──────────────────────────── App (SwiftUI) ────────────────────────────┐
-│  Overview · Charging · Display · Energy · Settings                    │
+│  Overview · Energy · Settings (charging mode · display · screensavers)                    │
 │                     │ @Observable                                     │
 │              ChargerStore ── EnergyLedger (local JSON)                │
 │                     │ ChargerLink protocol                            │

@@ -139,7 +139,12 @@ final class ChargerModel {
             "n3_52229558": pbr(0.10, metal: 0.2, rough: 0.55),  // port surround
             "n4_52200989": pbr(0.07, metal: 0.1, rough: 0.45),  // port face plate
             "n18_group2_polySurface41": pbr(0.35, metal: 1, rough: 0.25), // port shells
-            "n19_group3_polySurface121": pbr(0.18, metal: 0, rough: 0.4), // port tongues
+            "n19_group3_polySurface121": {                      // port tongues, original blue
+                var tongue = PhysicallyBasedMaterial()
+                tongue.baseColor = .init(tint: UIColor(red: 0.27, green: 0.64, blue: 0.84, alpha: 1))
+                tongue.roughness = 0.2
+                return tongue
+            }(),
         ]
         // Printed decals: the bundled texture (with its alpha) and the
         // brightness of the print on the real charger.

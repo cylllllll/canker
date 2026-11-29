@@ -514,6 +514,16 @@
         }
       }
     },
+    "Charger Display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电器屏幕"
+          }
+        }
+      }
+    },
     "Charger Model": {
       "localizations": {
         "zh-Hans": {
@@ -524,12 +534,32 @@
         }
       }
     },
+    "Charger Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电器设置"
+          }
+        }
+      }
+    },
     "Charging": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "充电"
+          }
+        }
+      }
+    },
+    "Charging Mode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电模式"
           }
         }
       }

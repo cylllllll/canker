@@ -14,8 +14,7 @@
 
 <p align="center">
   <img src="docs/screenshots/overview.png" width="200" alt="总览" />
-  <img src="docs/screenshots/charging.png" width="200" alt="充电模式" />
-  <img src="docs/screenshots/display.png" width="200" alt="屏幕设置" />
+  <img src="docs/screenshots/settings.png" width="200" alt="设置" />
   <img src="docs/screenshots/welcome.png" width="200" alt="首次设置" />
 </p>
 <p align="center">
@@ -79,9 +78,11 @@ Charker 中不适用于 iOS 的功能没有移植：Mac 菜单栏读数、应用
 |---|---|
 | 背景层 | 纯系统背景色，没有渐变 |
 | 内容层 | 3D 模型、读数、图表，放在实色卡片上 |
-| 控件层 | 浮在内容之上的 Liquid Glass：端口开关（`GlassEffectContainer` 中的玻璃胶囊，开启时染成黄色）、工具栏、标签栏、`tabViewBottomAccessory` 实时功率条、`.glass` / `.glassProminent` 按钮 |
+| 控件层 | 浮在内容之上的 Liquid Glass：端口开关（`GlassEffectContainer` 中带 USB-C 图标的玻璃胶囊，开启时染成充电器接口原本的蓝色）、工具栏、标签栏、`tabViewBottomAccessory` 实时功率条、`.glass` / `.glassProminent` 按钮 |
 
-配色只有一个强调色：**黄色代表充电**。所有正在输出功率的东西都是黄色，其余保持中性灰。
+只有三个标签页：总览、能耗、设置。充电模式、充电器屏幕和屏保都是设置项，放在设置里。
+
+配色克制：**黄色代表充电**，所有正在输出功率的读数都是黄色；C1 / C2 / C3 端口用 USB-C 图标和充电器接口原本的蓝色；其余保持中性灰。
 浅色模式下文字用较深的琥珀色以保证可读性。
 
 应用图标用 Icon Composer 的分层格式（`AppIcon.icon`）：石墨底色上叠一层玻璃质感的仪表弧和一层黄色玻璃闪电，系统会为浅色、深色、着色模式分别渲染。
@@ -157,7 +158,7 @@ swift test
 
 ```
 ┌───────────────────────────── App（SwiftUI） ─────────────────────────────┐
-│  总览 · 充电 · 屏幕 · 能耗 · 设置                                         │
+│  总览 · 能耗 · 设置（充电模式 · 充电器屏幕 · 屏保）                                         │
 │                      │ @Observable                                      │
 │               ChargerStore ── EnergyLedger（本地 JSON）                   │
 │                      │ ChargerLink 协议                                  │

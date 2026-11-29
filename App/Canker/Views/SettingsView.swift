@@ -34,12 +34,26 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
+                        ChargingModeView()
+                    } label: {
+                        LabeledContent {
+                            if let mode = store.chargingMode { Text(mode.title) }
+                        } label: {
+                            Label("Charging Mode", systemImage: "gauge.with.dots.needle.67percent")
+                        }
+                    }
+                    NavigationLink {
+                        DisplaySettingsView()
+                    } label: {
+                        Label("Charger Display", systemImage: "sun.max")
+                    }
+                    NavigationLink {
                         ScreensaverListView()
                     } label: {
                         Label("Screensavers", systemImage: "photo.on.rectangle")
                     }
-                } footer: {
-                    Text("Show your own pictures on the 3D model and push them to the charger’s screen.")
+                } header: {
+                    Text("Charger Settings")
                 }
 
                 Section {

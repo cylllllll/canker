@@ -8,66 +8,64 @@ struct ChargingModeView: View {
     @State private var pendingMode: ChargingMode?
 
     var body: some View {
-        NavigationStack {
-            Form {
-                if !store.phase.isReady {
-                    NotConnectedSection()
-                }
+        Form {
+            if !store.phase.isReady {
+                NotConnectedSection()
+            }
 
+            Section {
+                ForEach(ChargingMode.selectable, id: \.code) { mode in
+                    modeRow(mode)
+                }
+            } header: {
+                Text("Power Allocation")
+            } footer: {
+                if let mode = store.chargingMode {
+                    Text(mode.summary)
+                }
+            }
+
+            if store.chargingMode == .standard {
                 Section {
-                    ForEach(ChargingMode.selectable, id: \.code) { mode in
-                        modeRow(mode)
-                    }
-                } header: {
-                    Text("Power Allocation")
-                } footer: {
-                    if let mode = store.chargingMode {
-                        Text(mode.summary)
-                    }
-                }
-
-                if store.chargingMode == .standard {
-                    Section {
-                        Picker("Allocation", selection: Binding(
-                            get: { store.lastFixedAllocation },
-                            set: { value in
-                                if let value { store.run(.setting(.fixedAllocation(value)), failure: $failure) }
-                            }
-                        )) {
-                            ForEach(FixedAllocation.allCases, id: \.self) { allocation in
-                                VStack(alignment: .leading) {
-                                    Text(allocation.title)
-                                    Text(allocation.summary)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .tag(Optional(allocation))
-                            }
+                    Picker("Allocation", selection: Binding(
+                        get: { store.lastFixedAllocation },
+                        set: { value in
+                            if let value { store.run(.setting(.fixedAllocation(value)), failure: $failure) }
                         }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
-                    } header: {
-                        Text("Standard Allocation")
-                    } footer: {
-                        Text("The charger does not report this setting back, so Canker shows the last choice sent from this device.")
+                    )) {
+                        ForEach(FixedAllocation.allCases, id: \.self) { allocation in
+                            VStack(alignment: .leading) {
+                                Text(allocation.title)
+                                Text(allocation.summary)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .tag(Optional(allocation))
+                        }
                     }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: {
+                    Text("Standard Allocation")
+                } footer: {
+                    Text("The charger does not report this setting back, so Canker shows the last choice sent from this device.")
                 }
+            }
 
-                customSection
-            }
-            .navigationTitle("Charging")
-            .disabled(!store.phase.isReady || store.isSendingSetting)
-            .onAppear { draft = store.customPower }
-            .commandAlert($failure)
-            .confirmationDialog(
-                "Switch Charging Mode?",
-                isPresented: Binding(get: { pendingMode != nil }, set: { if !$0 { pendingMode = nil } }),
-                presenting: pendingMode
-            ) { mode in
-                Button("Switch to \(Text(mode.title))") { apply(mode) }
-            } message: { _ in
-                Text("Charging may pause for a moment while the charger renegotiates power with your devices.")
-            }
+            customSection
+        }
+        .navigationTitle("Charging Mode")
+        .disabled(!store.phase.isReady || store.isSendingSetting)
+        .onAppear { draft = store.customPower }
+        .commandAlert($failure)
+        .confirmationDialog(
+            "Switch Charging Mode?",
+            isPresented: Binding(get: { pendingMode != nil }, set: { if !$0 { pendingMode = nil } }),
+            presenting: pendingMode
+        ) { mode in
+            Button("Switch to \(Text(mode.title))") { apply(mode) }
+        } message: { _ in
+            Text("Charging may pause for a moment while the charger renegotiates power with your devices.")
         }
     }
 
