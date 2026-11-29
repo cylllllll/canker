@@ -1,0 +1,229 @@
+import ChargerKit
+import SwiftUI
+
+// User-facing names for protocol values. Kept in the app so the protocol
+// package stays free of UI strings.
+
+extension A2687.Port {
+    var tint: Color {
+        switch self {
+        case .c1: .orange
+        case .c2: .cyan
+        case .c3: .purple
+        }
+    }
+}
+
+extension ChargingMode {
+    static let selectable: [ChargingMode] = [.ai, .standard, .custom]
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .ai: "AI Mode"
+        case .standard: "Standard"
+        case .custom: "Custom"
+        case .unknown: "Unknown"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .ai: "sparkles"
+        case .standard: "bolt"
+        case .custom: "slider.horizontal.3"
+        case .unknown: "questionmark"
+        }
+    }
+
+    var summary: LocalizedStringKey {
+        switch self {
+        case .ai: "The charger shares 160 W between ports on its own, based on what each device asks for."
+        case .standard: "Fixed allocation rules. Choose which port gets priority below."
+        case .custom: "Set a power limit for each port yourself."
+        case .unknown: ""
+        }
+    }
+}
+
+extension FixedAllocation {
+    var title: LocalizedStringKey {
+        switch self {
+        case .c1Priority: "C1 Max Power First"
+        case .dualLaptop: "Dual Laptop"
+        }
+    }
+
+    var summary: LocalizedStringKey {
+        switch self {
+        case .c1Priority: "C1 keeps up to 140 W; the other ports share what is left."
+        case .dualLaptop: "C1 and C2 split power evenly for two laptops."
+        }
+    }
+}
+
+extension DeviceLanguage {
+    var title: LocalizedStringKey {
+        switch self {
+        case .english: "English"
+        case .simplifiedChinese: "Simplified Chinese"
+        case .japanese: "Japanese"
+        case .german: "German"
+        }
+    }
+}
+
+extension ScreenTimeout {
+    var title: LocalizedStringKey {
+        switch self {
+        case .thirtySeconds: "30 Seconds"
+        case .oneMinute: "1 Minute"
+        case .fiveMinutes: "5 Minutes"
+        case .thirtyMinutes: "30 Minutes"
+        case .twelveHours: "12 Hours"
+        }
+    }
+}
+
+extension ScreenOrientation {
+    var title: LocalizedStringKey {
+        switch self {
+        case .up: "Up"
+        case .left: "Left"
+        case .down: "Down"
+        case .right: "Right"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .up: "arrow.up"
+        case .left: "arrow.left"
+        case .down: "arrow.down"
+        case .right: "arrow.right"
+        }
+    }
+}
+
+extension CableCapability {
+    var title: LocalizedStringKey? {
+        switch self {
+        case .max60W: "60 W Cable"
+        case .max100W: "100 W Cable"
+        case .epr240W: "240 W EPR Cable"
+        case .none: nil
+        case .unknown: "Unknown Cable"
+        }
+    }
+}
+
+extension ConnectionPhase {
+    var title: LocalizedStringKey {
+        switch self {
+        case .idle: "Not Connected"
+        case .bluetoothUnavailable(.poweredOff): "Bluetooth Is Off"
+        case .bluetoothUnavailable(.unauthorized): "Bluetooth Not Allowed"
+        case .bluetoothUnavailable(.unsupported): "Bluetooth Unsupported"
+        case .bluetoothUnavailable(.resetting): "Bluetooth Restarting"
+        case .scanning: "Searching…"
+        case .connecting: "Connecting…"
+        case .negotiating: "Securing Connection…"
+        case .ready: "Connected"
+        case .failed: "Connection Lost"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .ready: "bolt.horizontal.circle.fill"
+        case .scanning, .connecting, .negotiating: "antenna.radiowaves.left.and.right"
+        case .bluetoothUnavailable: "exclamationmark.triangle.fill"
+        case .failed: "bolt.horizontal.circle"
+        case .idle: "powerplug"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .ready: .green
+        case .scanning, .connecting, .negotiating: .blue
+        case .bluetoothUnavailable, .failed: .orange
+        case .idle: .secondary
+        }
+    }
+}
+
+extension LinkFailure {
+    var message: LocalizedStringKey {
+        switch self {
+        case .notACharger: "This device is not a supported charger."
+        case .missingCharacteristics: "The charger did not offer the expected Bluetooth services."
+        case .stageTimedOut: "The charger stopped answering while connecting. Move closer, and make sure the Anker app is fully closed."
+        case .deviceRejected: "The charger refused the connection."
+        case .handshakeFailed: "The secure connection could not be set up."
+        case .silentSession(true): "The charger rejected this account and sends no data. Sign in with the Anker account the charger is bound to."
+        case .silentSession(false): "Connected, but the charger sends no data. Sign in with the Anker account it is bound to."
+        case .disconnected: "The Bluetooth connection dropped. Reconnecting automatically…"
+        }
+    }
+}
+
+extension CommandError {
+    var message: LocalizedStringKey {
+        switch self {
+        case .notReady: "The charger is not connected."
+        case .portControlDisabled: "Turn on Allow Port Control in Settings first."
+        case .valueTooLong: "The command is too long for this Bluetooth connection."
+        case .writeFailed: "The command could not be sent."
+        case .timedOut: "The charger did not answer in time."
+        case .rejected: "The charger refused this change."
+        case .invalidValue: "That value is out of range."
+        }
+    }
+}
+
+extension AnkerLoginError {
+    var message: LocalizedStringKey {
+        switch self {
+        case .invalidEmail: "Check the email address."
+        case .emptyPassword: "Enter your password."
+        case .invalidPhoneNumber: "Enter an 11-digit mainland China phone number."
+        case .invalidVerificationCode: "Enter the 6-digit code from the text message."
+        case .phoneLoginRequired: "Mainland China accounts sign in with a phone number and code."
+        case .network(let detail): "Network error: \(detail)"
+        case .server(let code, let message): "Sign-in failed: \(message) (\(code))"
+        case .malformedResponse: "The server sent a reply that could not be read."
+        case .missingUserID: "Signed in, but the server returned no account ID."
+        }
+    }
+}
+
+/// Shows any error as a localized message.
+struct ErrorText: View {
+    let error: Error
+
+    var body: some View {
+        switch error {
+        case let error as CommandError: Text(error.message)
+        case let error as AnkerLoginError: Text(error.message)
+        case let error as LinkFailure: Text(error.message)
+        default: Text(error.localizedDescription)
+        }
+    }
+}
+
+enum Format {
+    static func watts(_ value: Double, digits: Int = 1) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)))
+    }
+
+    static func energy(_ wattHours: Double) -> String {
+        if wattHours >= 1000 {
+            return (wattHours / 1000).formatted(.number.precision(.fractionLength(2))) + " kWh"
+        }
+        return wattHours.formatted(.number.precision(.fractionLength(wattHours < 10 ? 2 : 1))) + " Wh"
+    }
+
+    static func duration(_ seconds: UInt32) -> String {
+        Duration.seconds(Int(seconds)).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
+    }
+}
