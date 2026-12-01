@@ -136,7 +136,14 @@ cd canker
 open App/Canker.xcodeproj
 ```
 
-在 Xcode 的 **Signing & Capabilities** 里选择你自己的开发团队（必要时修改 Bundle Identifier），然后运行到真机。
+签名设置放在 git 忽略的 `App/Local.xcconfig` 里，只需配置一次：
+
+```
+DEVELOPMENT_TEAM = 你的 Team ID
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.canker   // 可选，默认 io.github.canker.Canker
+```
+
+然后运行到真机。
 
 iCloud 同步使用 CloudKit 容器 `iCloud.<Bundle Identifier>`。首次在真机运行前，在 **Signing & Capabilities › iCloud** 中确认该容器已勾选（Xcode 会提示注册）。发布到 TestFlight / App Store 前，需要在 CloudKit Console 中把开发环境的 Schema 部署到生产环境（记录类型 `LiveStatus`、`EnergyLedger`）。
 

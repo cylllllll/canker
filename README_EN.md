@@ -143,7 +143,14 @@ cd canker
 open App/Canker.xcodeproj
 ```
 
-Choose your own team under **Signing & Capabilities** (change the bundle identifier if needed) and run on a device.
+Put your signing settings in the git-ignored `App/Local.xcconfig`, once:
+
+```
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.canker   // optional; defaults to io.github.canker.Canker
+```
+
+Then run on a device.
 
 iCloud sync uses the CloudKit container `iCloud.<bundle identifier>`. Before the first device run, make sure it is ticked under **Signing & Capabilities › iCloud** (Xcode offers to register it). Before shipping to TestFlight or the App Store, deploy the development schema (`LiveStatus`, `EnergyLedger`) to production in the CloudKit Console.
 

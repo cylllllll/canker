@@ -7,3 +7,4 @@ build/
 xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 Packages/ChargerKit/Package.resolved
+/App/Local.xcconfig
