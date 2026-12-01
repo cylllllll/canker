@@ -604,6 +604,16 @@
         }
       }
     },
+    "Checking…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查…"
+          }
+        }
+      }
+    },
     "Choose the region your Anker account was created in.": {
       "localizations": {
         "zh-Hans": {
@@ -1294,6 +1304,16 @@
         }
       }
     },
+    "Includes energy recorded by your other devices through iCloud. Clearing history only clears what this device recorded.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含你的其他设备通过 iCloud 同步来的能耗记录。清空记录只会清空本机记录的部分。"
+          }
+        }
+      }
+    },
     "Japanese": {
       "localizations": {
         "zh-Hans": {
@@ -1330,6 +1350,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近 5 分钟"
+          }
+        }
+      }
+    },
+    "Last Synced": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次同步"
           }
         }
       }
@@ -1380,6 +1410,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "模型显示实时读数"
+          }
+        }
+      }
+    },
+    "Live from %@ via iCloud": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自「%@」的 iCloud 实时数据"
           }
         }
       }
@@ -2087,6 +2127,16 @@
         }
       }
     },
+    "Shares live readings, energy history, your Anker account ID and the names you give chargers and devices across your devices signed in to the same Apple Account. While one device is connected to the charger, the others show its readings live.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在登录同一 Apple 账户的设备之间同步实时读数、能耗记录、Anker 账号 ID，以及你给充电器和设备起的名字。一台设备连着充电器时，其他设备也能实时查看读数。"
+          }
+        }
+      }
+    },
     "Show Again on Charger": {
       "localizations": {
         "zh-Hans": {
@@ -2143,6 +2193,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "登录 Anker 账号"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in the Settings app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在「设置」App 中登录 iCloud"
           }
         }
       }
@@ -2233,6 +2293,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在开始传输…"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
           }
         }
       }
@@ -2777,6 +2847,16 @@
         }
       }
     },
+    "Updated %lld s ago · read-only on this device": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒前更新 · 本机只读"
+          }
+        }
+      }
+    },
     "Use Custom Limits": {
       "localizations": {
         "zh-Hans": {
@@ -2873,6 +2953,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "缩放"
+          }
+        }
+      }
+    },
+    "iCloud": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud Sync": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 同步"
+          }
+        }
+      }
+    },
+    "iCloud is restricted on this device": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备上的 iCloud 受限"
+          }
+        }
+      }
+    },
+    "iCloud is temporarily unavailable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 暂时不可用。"
+          }
+        }
+      }
+    },
+    "iCloud is unavailable right now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 暂时不可用"
           }
         }
       }

@@ -62,6 +62,7 @@ rewritten in native SwiftUI using the **Liquid Glass** design language, with one
 | **Background & reconnect** | Bluetooth background mode and state restoration; automatic reconnect with backoff; remembers your charger |
 | **Demo charger** | A built-in simulated charger to try every screen and control; demo data never enters your history |
 | **Diagnostics** | Connection log, plus an exportable report (handshake, readings, firmware; serial, Bluetooth address and account redacted) |
+| **iCloud sync** | Energy history (combined per device, never double-counted), the Anker account ID and charger and device names shared across your devices; while one device is connected to the charger, the others see its readings live through iCloud (about every 3 s, read-only) |
 | **First-run setup** | Welcome → Anker account → find charger, or jump straight into the demo |
 | **Languages** | English and Simplified Chinese (String Catalog) |
 
@@ -129,7 +130,7 @@ Bluetooth handshake. The password is encrypted, sent only to Anker, and never st
 - Charger data travels over local Bluetooth only.
 - When you sign in, your password is encrypted the way Anker's own app does it (ECDH + AES) and sent only to Anker
   to look up your account ID. Canker keeps the ID and nothing else — no password, no token.
-- Energy history and settings stay on the device. There is no Canker server and no analytics SDK.
+- Energy history and settings stay on the device; with iCloud sync on they go only to your own private iCloud database, visible to devices signed in to the same Apple Account. There is no Canker server and no analytics SDK.
 - The serial number and Bluetooth address are blurred in Settings until you tap them.
 
 ## Build from source
@@ -143,6 +144,8 @@ open App/Canker.xcodeproj
 ```
 
 Choose your own team under **Signing & Capabilities** (change the bundle identifier if needed) and run on a device.
+
+iCloud sync uses the CloudKit container `iCloud.<bundle identifier>`. Before the first device run, make sure it is ticked under **Signing & Capabilities › iCloud** (Xcode offers to register it). Before shipping to TestFlight or the App Store, deploy the development schema (`LiveStatus`, `EnergyLedger`) to production in the CloudKit Console.
 
 Bluetooth only works on real hardware. In the simulator, use the demo charger:
 
@@ -195,6 +198,7 @@ App/
     App/CankerApp.swift        Entry point
     Views/                     Overview, charging, display, energy, settings, sign-in
     Support/                   Localized labels, error text, command runner
+    Support/CloudSync.swift    iCloud sync: CloudKit live readings and energy, key-value settings
     Localizable.xcstrings      English / Simplified Chinese
     InfoPlist.xcstrings        Localized permission strings
     Model3D/ChargerModel.swift Loads and drives the official model: materials, live screen, cables

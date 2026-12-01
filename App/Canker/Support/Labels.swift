@@ -317,6 +317,14 @@ final class DeviceNameBook {
 
     func name(for device: USBDeviceID) -> String? { names[device.hexDescription] }
 
+    /// Adds names from another device; names set here win.
+    func merge(_ remote: [String: String]) {
+        let merged = remote.merging(names) { _, local in local }
+        guard merged != names else { return }
+        names = merged
+        UserDefaults.standard.set(names, forKey: Self.key)
+    }
+
     func setName(_ name: String, for device: USBDeviceID) {
         let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(32))
         names[device.hexDescription] = trimmed.isEmpty ? nil : trimmed

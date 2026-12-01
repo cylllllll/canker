@@ -61,6 +61,7 @@ Canker 是 **Anker Prime 160W（A2687）** 的非官方开源 iOS / iPadOS 应�
 | **后台与重连** | 蓝牙后台模式与状态恢复；断线后指数退避自动重连；记住上次连接的充电器 |
 | **演示模式** | 内置模拟充电器，没有设备也能体验全部界面和控制；演示数据不会进入能耗记录 |
 | **诊断** | 连接日志；导出诊断报告（连接阶段、读数、固件信息，序列号 / 蓝牙地址 / 账号已脱敏） |
+| **iCloud 同步** | 多台设备共享能耗记录（按设备合并，不重复计算）、Anker 账号 ID、充电器和设备名称；一台设备连着充电器时，其他设备通过 iCloud 实时查看读数（约 3 秒刷新，只读） |
 | **首次设置** | 欢迎页 → 登录 Anker 账号 → 查找充电器，也可直接进入演示 |
 | **多语言** | English / 简体中文（String Catalog） |
 
@@ -122,7 +123,7 @@ Charker 中不适用于 iOS 的功能没有移植：Mac 菜单栏读数、应用
 
 - 充电器数据只经本地蓝牙传输，不经过任何云端。
 - 登录时，密码按 Anker 官方的方式（ECDH + AES）加密后只发往 Anker 服务器，用于查询账号 ID；Canker 只保存这个 ID，不保存密码或访问令牌。
-- 能耗记录与设置只保存在本机。没有 Canker 服务器，不包含任何统计或分析 SDK。
+- 能耗记录与设置保存在本机；开启 iCloud 同步时，只会存进你自己 iCloud 的私有数据库，只有登录同一 Apple 账户的设备能看到。没有 Canker 服务器，不包含任何统计或分析 SDK。
 - 设置页里的序列号和蓝牙地址默认模糊显示，轻点才会显示。
 
 ## 从源码构建
@@ -136,6 +137,8 @@ open App/Canker.xcodeproj
 ```
 
 在 Xcode 的 **Signing & Capabilities** 里选择你自己的开发团队（必要时修改 Bundle Identifier），然后运行到真机。
+
+iCloud 同步使用 CloudKit 容器 `iCloud.<Bundle Identifier>`。首次在真机运行前，在 **Signing & Capabilities › iCloud** 中确认该容器已勾选（Xcode 会提示注册）。发布到 TestFlight / App Store 前，需要在 CloudKit Console 中把开发环境的 Schema 部署到生产环境（记录类型 `LiveStatus`、`EnergyLedger`）。
 
 蓝牙只能在真机上测试。模拟器上可以用演示模式：
 
@@ -187,6 +190,7 @@ App/
     App/CankerApp.swift        入口
     Views/                     总览、充电、屏幕、能耗、设置、登录
     Support/                   本地化标签、错误提示、命令执行
+    Support/CloudSync.swift    iCloud 同步：CloudKit 实时读数与能耗、键值存储同步设置
     Localizable.xcstrings      英文 / 简体中文
     InfoPlist.xcstrings        权限说明本地化
     Model3D/ChargerModel.swift 官方模型的加载、材质、实时屏幕、线缆

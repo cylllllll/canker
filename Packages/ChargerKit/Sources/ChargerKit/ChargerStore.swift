@@ -31,8 +31,27 @@ public final class ChargerStore {
 
     // MARK: Energy
 
+    /// What this device recorded itself.
     public private(set) var energy = EnergyHistory()
     public private(set) var energyWarning: String?
+    /// Ledgers other devices recorded, from iCloud.
+    public private(set) var remoteEnergy: [EnergyHistory] = []
+    private var mergedEnergy: (key: [UInt64], value: EnergyHistory)?
+
+    /// This device's records plus every other device's, for display.
+    public var displayEnergy: EnergyHistory {
+        guard !remoteEnergy.isEmpty else { return energy }
+        let key = [energy.revision] + remoteEnergy.map(\.revision)
+        if let mergedEnergy, mergedEnergy.key == key { return mergedEnergy.value }
+        let value = EnergyHistory.merged([energy] + remoteEnergy)
+        mergedEnergy = (key, value)
+        return value
+    }
+
+    // MARK: iCloud live data
+
+    /// Set while the readings on screen come from another device through iCloud.
+    public private(set) var remoteSource: RemoteLiveSource?
 
     // MARK: Screensaver push
 
@@ -289,8 +308,8 @@ public final class ChargerStore {
             let reference = CoverImageReference(pictureID: Self.mintCoverPictureID(jpeg: jpeg, avoiding: displayed), jpeg: jpeg)
             self.lastCoverReference = reference
             do {
-                let outcome = try await link.pushCover(jpeg: jpeg, reference: reference) { progress in
-                    Task { @MainActor [weak self] in self?.noteCoverProgress(progress) }
+                let outcome = try await link.pushCover(jpeg: jpeg, reference: reference) { [weak self] progress in
+                    Task { @MainActor in self?.noteCoverProgress(progress) }
                 }
                 self.coverPush = .finished(outcome)
                 self.appendLog("cover pushed: id \(outcome.pictureID), \(outcome.byteCount) B")
@@ -410,6 +429,76 @@ public final class ChargerStore {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    // MARK: iCloud
+
+    /// The live state to share with other devices: only real, local readings.
+    public var publishableSnapshot: LiveSnapshot? {
+        guard !isDemo, remoteSource == nil, phase.isReady, let telemetry else { return nil }
+        return LiveSnapshot(
+            telemetry: telemetry,
+            chargerName: selectedCharger?.displayName ?? "Anker Prime 160W",
+            firmwareVersion: deviceInfo?.firmwareVersion
+        )
+    }
+
+    /// Whether remote readings may be shown: nothing local is connected.
+    public var canShowRemoteLive: Bool {
+        guard !isDemo, !phase.isReady else { return false }
+        guard let telemetry, remoteSource == nil else { return true }
+        // A local reading left over from a dropped connection.
+        return Date().timeIntervalSince(telemetry.receivedAt) > 20
+    }
+
+    /// Shows readings another device published. Local Bluetooth data always wins.
+    public func applyRemote(_ snapshot: LiveSnapshot, from deviceName: String, updatedAt: Date) {
+        guard canShowRemoteLive else { return }
+        let telemetry = snapshot.telemetry
+        if let last = samples.last, last.date >= telemetry.receivedAt {
+            // Same reading as before: only refresh the source.
+        } else {
+            samples.append(PowerSample(
+                date: telemetry.receivedAt,
+                ports: A2687.Port.allCases.map { port in telemetry.port(port).map { $0.isOn ? $0.power : 0 } ?? 0 }
+            ))
+            let cutoff = telemetry.receivedAt.addingTimeInterval(-Self.sampleWindow)
+            samples.removeAll { $0.date < cutoff }
+        }
+        self.telemetry = telemetry
+        remoteSource = RemoteLiveSource(deviceName: deviceName, chargerName: snapshot.chargerName, updatedAt: updatedAt)
+    }
+
+    /// Drops remote readings, e.g. when they go stale or sync is turned off.
+    public func clearRemote() {
+        guard remoteSource != nil else { return }
+        remoteSource = nil
+        telemetry = nil
+        samples.removeAll()
+    }
+
+    public func setRemoteEnergy(_ histories: [EnergyHistory]) {
+        remoteEnergy = histories
+    }
+
+    /// Charger nicknames keyed by serial number, the only identity that is
+    /// the same on every device (Bluetooth identifiers differ per device).
+    public var nicknamesBySerial: [String: String] {
+        Dictionary(savedChargers.compactMap { charger in
+            charger.serialNumber.flatMap { serial in charger.nickname.isEmpty ? nil : (serial, charger.nickname) }
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
+    public func applySyncedNicknames(_ nicknames: [String: String]) {
+        var changed = false
+        for index in savedChargers.indices {
+            guard let serial = savedChargers[index].serialNumber,
+                  let nickname = nicknames[serial],
+                  savedChargers[index].nickname != nickname else { continue }
+            savedChargers[index].nickname = SavedCharger.normalized(nickname)
+            changed = true
+        }
+        if changed { persistChargers() }
+    }
+
     // MARK: Derived
 
     public var settings: DeviceSettings? { telemetry?.settings }
@@ -456,6 +545,10 @@ public final class ChargerStore {
             deviceInfo = info
             if !isDemo, let id = connectedID { remember(id: id, info: info) }
         case .telemetry(let value):
+            if remoteSource != nil {
+                remoteSource = nil
+                samples.removeAll()
+            }
             telemetry = value
             let perPort = A2687.Port.allCases.map { port in
                 value.port(port).map { $0.isOn ? $0.power : 0 } ?? 0
@@ -519,6 +612,7 @@ public final class ChargerStore {
     }
 
     private func clearLiveState() {
+        remoteSource = nil
         telemetry = nil
         deviceInfo = nil
         warning = nil

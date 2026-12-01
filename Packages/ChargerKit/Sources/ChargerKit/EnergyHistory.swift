@@ -996,3 +996,47 @@ public final class EnergyHistoryStore: @unchecked Sendable {
         }
     }
 }
+
+// MARK: - Combining devices (Canker)
+
+extension EnergyHistory {
+    /// One read-only ledger from several devices' ledgers, for iCloud sync.
+    ///
+    /// The A2687 accepts one Bluetooth connection at a time, so two devices
+    /// never observe the same moment: their energy adds up. Buckets that share
+    /// a start and end are summed (peak is the larger of the two); open
+    /// sessions are included as they stand. The result is for display only —
+    /// it is never recorded into or saved back.
+    public static func merged(_ histories: [EnergyHistory]) -> EnergyHistory {
+        guard histories.count > 1 else { return histories.first ?? EnergyHistory() }
+        var result = EnergyHistory()
+        var buckets: [String: EnergyPeriodRecord] = [:]
+        var order: [String] = []
+        for history in histories {
+            for record in history.hourly {
+                let key = "\(record.startedAt.timeIntervalSince1970)-\(record.endedAt.timeIntervalSince1970)"
+                if var existing = buckets[key] {
+                    existing.energyWh += record.energyWh
+                    existing.activeSeconds += record.activeSeconds
+                    existing.peakWatts = max(existing.peakWatts, record.peakWatts)
+                    existing.perPortWh = zip(existing.perPortWh, record.perPortWh).map(+)
+                    buckets[key] = existing
+                } else {
+                    buckets[key] = record
+                    order.append(key)
+                }
+            }
+            result.sessions += history.sessions
+            if let active = history.activeSession { result.sessions.append(active) }
+            result.archivedSessionCount += history.archivedSessionCount
+            if let before = history.archivedSessionsBefore {
+                result.archivedSessionsBefore = max(result.archivedSessionsBefore ?? before, before)
+            }
+        }
+        result.hourly = order.compactMap { buckets[$0] }.sorted { $0.startedAt < $1.startedAt }
+        result.sessions.sort { $0.startedAt < $1.startedAt }
+        result.rebuildHourIndex()
+        result.markChanged()
+        return result
+    }
+}

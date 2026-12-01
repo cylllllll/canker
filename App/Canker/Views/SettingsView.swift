@@ -5,6 +5,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(ChargerStore.self) private var store
+    @Environment(CloudSync.self) private var cloud
     @State private var signingIn = false
     @State private var renaming: SavedCharger?
     @State private var forgetting: SavedCharger?
@@ -54,6 +55,32 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("Charger Settings")
+                }
+
+                Section {
+                    Toggle(isOn: Binding(get: { cloud.isEnabled }, set: { cloud.isEnabled = $0 })) {
+                        Label("iCloud Sync", systemImage: "icloud")
+                    }
+                    if cloud.isEnabled {
+                        LabeledContent("Status") {
+                            Text(cloudStatus)
+                                .foregroundStyle(cloud.status == .available ? Color.secondary : Color.orange)
+                        }
+                        if cloud.status == .available {
+                            if cloud.otherDeviceCount > 0 {
+                                LabeledContent("Other Devices", value: "\(cloud.otherDeviceCount)")
+                            }
+                            if let last = cloud.lastSyncedAt {
+                                LabeledContent("Last Synced") {
+                                    Text(last, format: .relative(presentation: .named))
+                                }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("iCloud")
+                } footer: {
+                    Text("Shares live readings, energy history, your Anker account ID and the names you give chargers and devices across your devices signed in to the same Apple Account. While one device is connected to the charger, the others show its readings live.")
                 }
 
                 Section {
@@ -168,6 +195,17 @@ struct SettingsView: View {
             } message: { _ in
                 Text("Canker will stop reconnecting to it. Your energy history is kept.")
             }
+        }
+    }
+
+    private var cloudStatus: LocalizedStringKey {
+        switch cloud.status {
+        case .off: "Off"
+        case .checking: "Checking…"
+        case .available: "On"
+        case .noAccount: "Sign in to iCloud in the Settings app"
+        case .restricted: "iCloud is restricted on this device"
+        case .failed: "iCloud is unavailable right now"
         }
     }
 

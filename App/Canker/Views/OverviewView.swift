@@ -20,6 +20,9 @@ struct OverviewView: View {
                     if store.telemetry == nil {
                         ConnectPrompt(showingPicker: $showingPicker)
                     } else {
+                        if let source = store.remoteSource {
+                            RemoteSourceBanner(source: source)
+                        }
                         if let warning = store.warning {
                             WarningBanner(warning: warning)
                         }
@@ -34,7 +37,7 @@ struct OverviewView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle(store.isDemo ? String(localized: "Demo Charger") : (store.selectedCharger?.displayName ?? "Anker Prime 160W"))
+            .navigationTitle(store.isDemo ? String(localized: "Demo Charger") : (store.remoteSource?.chargerName ?? store.selectedCharger?.displayName ?? "Anker Prime 160W"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -379,6 +382,32 @@ private struct LivePowerChart: View {
         }
         .padding(18)
         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
+    }
+}
+
+/// Says the readings come from another device through iCloud, and how fresh they are.
+private struct RemoteSourceBanner: View {
+    let source: RemoteLiveSource
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let age = max(0, Int(context.date.timeIntervalSince(source.updatedAt)))
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Live from \(source.deviceName) via iCloud")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Updated \(age) s ago · read-only on this device")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "icloud.fill")
+                    .foregroundStyle(Color.port)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        }
     }
 }
 

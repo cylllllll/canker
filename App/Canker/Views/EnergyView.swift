@@ -21,11 +21,14 @@ struct EnergyView: View {
         let now = Date()
         let calendar = Calendar.current
         let start = range.start(now: now, calendar: calendar)
-        let summary = range == .session ? store.energy.currentSessionSummary : store.energy.summary(from: start, to: now)
+        // "This session" is this device's own run; every other range includes
+        // what other devices recorded and shared through iCloud.
+        let energy = store.displayEnergy
+        let summary = range == .session ? store.energy.currentSessionSummary : energy.summary(from: start, to: now)
         let periods = range == .session
             ? (store.energy.currentSessionPeriod.map { [$0] } ?? [])
-            : store.energy.periods(from: start, to: now, granularity: range.granularity, calendar: calendar)
-        let sessions = store.energy.sessionRecords(from: start, to: now)
+            : energy.periods(from: start, to: now, granularity: range.granularity, calendar: calendar)
+        let sessions = range == .session ? store.energy.sessionRecords(from: start, to: now) : energy.sessionRecords(from: start, to: now)
 
         NavigationStack {
             ScrollView {
@@ -63,7 +66,9 @@ struct EnergyView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
-                    Text("Energy is estimated on this device from the charger’s live readings while Canker is connected. Time when Canker is not connected is not counted. Demo data is never recorded.")
+                    Text(store.remoteEnergy.isEmpty
+                         ? "Energy is estimated on this device from the charger’s live readings while Canker is connected. Time when Canker is not connected is not counted. Demo data is never recorded."
+                         : "Includes energy recorded by your other devices through iCloud. Clearing history only clears what this device recorded.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
