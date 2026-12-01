@@ -622,6 +622,9 @@ public final class ChargerStore {
         busyPorts.removeAll()
     }
 
+    /// Adds a line to the connection log, which the diagnostics report includes.
+    public func noteDiagnostic(_ text: String) { appendLog(text) }
+
     private func appendLog(_ text: String) {
         log.append(LogEntry(date: Date(), text: text))
         if log.count > 400 { log.removeFirst(log.count - 400) }

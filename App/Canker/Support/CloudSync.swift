@@ -26,6 +26,9 @@ final class CloudSync {
         case available
         case noAccount
         case restricted
+        /// Signed in, but the Apple Account needs attention (e.g. re-verification).
+        case temporarilyUnavailable
+        /// A CloudKit error, with its code and message for diagnosis.
         case failed(String)
     }
 
@@ -140,11 +143,19 @@ final class CloudSync {
                 await energyTick(force: true)
             case .noAccount: status = .noAccount
             case .restricted: status = .restricted
-            default: status = .failed(String(localized: "iCloud is temporarily unavailable."))
+            case .temporarilyUnavailable: status = .temporarilyUnavailable
+            default: status = .failed("accountStatus: couldNotDetermine")
             }
         } catch {
-            status = .failed(error.localizedDescription)
+            status = .failed(Self.describe(error))
         }
+        store?.noteDiagnostic("iCloud: \(status)")
+    }
+
+    /// "CKError 9 (badContainer): message" — enough to tell causes apart.
+    static func describe(_ error: Error) -> String {
+        guard let ckError = error as? CKError else { return error.localizedDescription }
+        return "CKError \(ckError.code.rawValue) (\(ckError.code)): \(ckError.localizedDescription)"
     }
 
     private func stopSharing() {
@@ -160,7 +171,8 @@ final class CloudSync {
             _ = try await database.modifyRecordZones(saving: [CKRecordZone(zoneID: Self.zoneID)], deleting: [])
             zoneReady = true
         } catch {
-            status = .failed(error.localizedDescription)
+            status = .failed("zone: " + Self.describe(error))
+            store?.noteDiagnostic("iCloud zone setup failed: \(Self.describe(error))")
         }
     }
 
@@ -327,16 +339,23 @@ final class CloudSync {
     // MARK: Errors
 
     private func noteFailure(_ error: Error) {
+        store?.noteDiagnostic("iCloud: \(Self.describe(error))")
         guard let ckError = error as? CKError else { return }
         switch ckError.code {
         case .notAuthenticated: status = .noAccount
-        case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy:
+        case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy, .partialFailure:
             break // transient; the next tick retries
         case .zoneNotFound, .userDeletedZone:
             zoneReady = false
             Task { await ensureZone() }
         default:
-            status = .failed(ckError.localizedDescription)
+            status = .failed(Self.describe(ckError))
         }
+    }
+
+    /// Re-checks the account and recreates the zone, e.g. from a Retry button.
+    func retry() {
+        zoneReady = false
+        Task { await checkAccount() }
     }
 }

@@ -66,6 +66,15 @@ struct SettingsView: View {
                             Text(cloudStatus)
                                 .foregroundStyle(cloud.status == .available ? Color.secondary : Color.orange)
                         }
+                        if case .failed(let detail) = cloud.status {
+                            Text(verbatim: detail)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                        if cloud.status != .available, cloud.status != .checking {
+                            Button("Try Again", systemImage: "arrow.clockwise") { cloud.retry() }
+                        }
                         if cloud.status == .available {
                             if cloud.otherDeviceCount > 0 {
                                 LabeledContent("Other Devices", value: "\(cloud.otherDeviceCount)")
@@ -205,6 +214,7 @@ struct SettingsView: View {
         case .available: "On"
         case .noAccount: "Sign in to iCloud in the Settings app"
         case .restricted: "iCloud is restricted on this device"
+        case .temporarilyUnavailable: "Check your Apple Account in the Settings app"
         case .failed: "iCloud is unavailable right now"
         }
     }

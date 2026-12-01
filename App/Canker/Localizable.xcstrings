@@ -594,6 +594,16 @@
         }
       }
     },
+    "Check your Apple Account in the Settings app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在「设置」App 中检查你的 Apple 账户"
+          }
+        }
+      }
+    },
     "Checking the charger’s screen…": {
       "localizations": {
         "zh-Hans": {
@@ -2717,6 +2727,16 @@
         }
       }
     },
+    "Try Again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        }
+      }
+    },
     "Try the Demo Charger": {
       "localizations": {
         "zh-Hans": {
@@ -2983,16 +3003,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "此设备上的 iCloud 受限"
-          }
-        }
-      }
-    },
-    "iCloud is temporarily unavailable.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud 暂时不可用。"
           }
         }
       }
