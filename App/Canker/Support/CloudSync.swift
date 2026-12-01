@@ -152,10 +152,50 @@ final class CloudSync {
         store?.noteDiagnostic("iCloud: \(status)")
     }
 
-    /// "CKError 9 (badContainer): message" — enough to tell causes apart.
+    /// Saves one record and surfaces its own error: the batch call succeeds
+    /// even when the record inside it was rejected.
+    private func save(_ record: CKRecord) async throws {
+        let (saved, _) = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+        for (_, result) in saved { _ = try result.get() }
+    }
+
+    /// "CKError 15 serverRejectedRequest — <server's reason>", plus per-item
+    /// errors for partial failures: enough to tell causes apart.
     static func describe(_ error: Error) -> String {
         guard let ckError = error as? CKError else { return error.localizedDescription }
-        return "CKError \(ckError.code.rawValue) (\(ckError.code)): \(ckError.localizedDescription)"
+        var text = "CKError \(ckError.code.rawValue) \(name(ckError.code))"
+        if let server = ckError.userInfo["ServerErrorDescription"] as? String, !server.isEmpty {
+            text += " — \(server)"
+        } else if let underlying = ckError.userInfo[NSUnderlyingErrorKey] as? NSError {
+            text += " — \(underlying.domain) \(underlying.code): \(underlying.localizedDescription)"
+        }
+        if let items = ckError.partialErrorsByItemID, !items.isEmpty {
+            text += " [" + items.values.map { describe($0) }.joined(separator: "; ") + "]"
+        }
+        return text
+    }
+
+    private static func name(_ code: CKError.Code) -> String {
+        switch code {
+        case .badContainer: "badContainer"
+        case .badDatabase: "badDatabase"
+        case .serverRejectedRequest: "serverRejectedRequest"
+        case .permissionFailure: "permissionFailure"
+        case .notAuthenticated: "notAuthenticated"
+        case .invalidArguments: "invalidArguments"
+        case .zoneNotFound: "zoneNotFound"
+        case .unknownItem: "unknownItem"
+        case .partialFailure: "partialFailure"
+        case .missingEntitlement: "missingEntitlement"
+        case .quotaExceeded: "quotaExceeded"
+        case .serverRecordChanged: "serverRecordChanged"
+        case .incompatibleVersion: "incompatibleVersion"
+        case .constraintViolation: "constraintViolation"
+        case .limitExceeded: "limitExceeded"
+        case .assetFileNotFound: "assetFileNotFound"
+        case .managedAccountRestricted: "managedAccountRestricted"
+        default: "code"
+        }
     }
 
     private func stopSharing() {
@@ -168,7 +208,8 @@ final class CloudSync {
     private func ensureZone() async {
         guard !zoneReady else { return }
         do {
-            _ = try await database.modifyRecordZones(saving: [CKRecordZone(zoneID: Self.zoneID)], deleting: [])
+            let (saved, _) = try await database.modifyRecordZones(saving: [CKRecordZone(zoneID: Self.zoneID)], deleting: [])
+            for (_, result) in saved { _ = try result.get() }
             zoneReady = true
         } catch {
             status = .failed("zone: " + Self.describe(error))
@@ -203,11 +244,11 @@ final class CloudSync {
         record["deviceName"] = deviceName as NSString
         record["updatedAt"] = now as NSDate
         do {
-            _ = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+            try await save(record)
             lastPublished = (snapshot, now)
             lastSyncedAt = now
         } catch {
-            noteFailure(error)
+            noteFailure(error, during: "publish live")
         }
     }
 
@@ -228,7 +269,7 @@ final class CloudSync {
         } catch let error as CKError where error.code == .unknownItem {
             store.clearRemote()
         } catch {
-            noteFailure(error)
+            noteFailure(error, during: "read live")
         }
     }
 
@@ -255,11 +296,11 @@ final class CloudSync {
             record["deviceID"] = deviceID as NSString
             record["deviceName"] = deviceName as NSString
             record["updatedAt"] = Date() as NSDate
-            _ = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+            try await save(record)
             lastEnergyUpload = (energy.revision, Date())
             lastSyncedAt = Date()
         } catch {
-            noteFailure(error)
+            noteFailure(error, during: "upload energy")
         }
     }
 
@@ -290,7 +331,7 @@ final class CloudSync {
         } catch let error as CKError where error.code == .changeTokenExpired {
             energyToken = nil
         } catch {
-            noteFailure(error)
+            noteFailure(error, during: "fetch energy")
         }
     }
 
@@ -338,8 +379,9 @@ final class CloudSync {
 
     // MARK: Errors
 
-    private func noteFailure(_ error: Error) {
-        store?.noteDiagnostic("iCloud: \(Self.describe(error))")
+    private func noteFailure(_ error: Error, during operation: String) {
+        let detail = "\(operation): \(Self.describe(error))"
+        store?.noteDiagnostic("iCloud \(detail)")
         guard let ckError = error as? CKError else { return }
         switch ckError.code {
         case .notAuthenticated: status = .noAccount
@@ -349,7 +391,7 @@ final class CloudSync {
             zoneReady = false
             Task { await ensureZone() }
         default:
-            status = .failed(Self.describe(ckError))
+            status = .failed(detail)
         }
     }
 
